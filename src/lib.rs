@@ -5,5 +5,6 @@
 
 pub mod direct;
 pub mod model;
+pub mod runtime;
 pub mod synthesis;
 pub mod verify;

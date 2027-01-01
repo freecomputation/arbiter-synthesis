@@ -1,0 +1,27 @@
+round  input  grant  A ops  B ops  calls
+    1  A      A          1      0      0
+  Disjoint -> Direct
+    2  B      B          1      1      0
+    3  A      A          2      1      0
+  Shared -> Deployed
+  table 549366, state 0
+    4  Both   B          2      2      1
+    5  A      A          3      2      2
+    6  Idle   None       3      2      3
+  early retirement rejected
+    7  Both   A          4      2      4
+  SoloA -> Retired
+  revoked B rejected
+    8  A      A          5      2      4
+  Shared -> Deployed
+  table 549366, state 0
+    9  Both   B          5      3      5
+   10  A      A          6      3      6
+   11  Idle   None       6      3      7
+  early retirement rejected
+   12  Both   A          7      3      8
+  SoloA -> Retired
+  revoked B rejected
+   13  A      A          8      3      8
+deployments=2 retirements=2 calls=8
+A sum=36 B sum=6

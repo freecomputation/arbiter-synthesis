@@ -63,7 +63,7 @@ impl Table {
         Some(self.rows[4 * state as usize + request as usize])
     }
 
-    /// Decode even unsafe policies for the independent, unpruned census.
+    /// Decode even unsafe policies for the unpruned census.
     /// Every output and next-state digit is in range by construction.
     pub fn from_id(width: Width, mut id: u32) -> Option<Self> {
         let mut table = Self::empty(width);
