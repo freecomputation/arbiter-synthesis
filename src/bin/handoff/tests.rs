@@ -176,6 +176,8 @@ fn all_three_state_binary_tables_and_starts() {
         }
     }
     assert_eq!(histogram.iter().sum::<usize>(), 139_968);
+    assert_eq!(histogram, [0, 31_104, 40_752, 68_112]);
+    assert_eq!((merged, separate), (35_568, 254_736));
     assert_eq!(longest, 2);
     println!("three-state sweep: histogram={histogram:?} merged={merged} separated={separate} longest={longest}");
 }

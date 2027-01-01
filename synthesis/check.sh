@@ -12,7 +12,7 @@ rustc --edition=2021 -D warnings -C overflow-checks=yes -O \
 check_table() {
     spec=$1
     name=$2
-    echo "$spec"
+    printf '%s\n' "${spec##*/}"
     "$tmp/handoff" emit "$spec" > "$tmp/$name.rs"
     "$tmp/handoff" report "$spec" > "$tmp/$name.txt"
     "$tmp/handoff" verify "$spec" "$tmp/$name.txt"

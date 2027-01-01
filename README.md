@@ -20,6 +20,26 @@ set of services a general-purpose operating system provides.
 
 [Latest paper (PDF)](paper/retention.pdf) · [All papers](paper/) · [Retirement trace](results/ownership.txt) · [Reproduction](results/verification.md)
 
+## What must survive a handoff?
+
+The [Rust compiler](src/bin/handoff.rs) reads a finite command and reply
+table, finds its minimum reachable behavior classes and generates an
+allocator-free Rust encoder, decoder and transition function. A separate
+[checker](src/bin/handoff/verify.rs) verifies each merge and a shortest
+distinguishing word for every pair of classes.
+
+The eight-sector [Theseus](https://github.com/freecomputation/theseus)
+example needs three bits. In the archived two-client arbiter, exposing
+detailed replies instead of compact ones increases the minimum from
+seven bits to eight under the same commands and transitions.
+
+[Contract and proof](docs/synthesis.md) · [Experiments](results/synthesis.md) · [Generated modules](synthesis/generated/)
+
+```sh
+cargo run --offline --locked --release --bin handoff -- report synthesis/rotor.mealy
+sh synthesis/check.sh
+```
+
 ## Independent updates and retained memory
 
 When two histories first become distinguishable after ten ordinary
