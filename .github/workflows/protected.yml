@@ -2,7 +2,7 @@ name: Protected handoff
 on:
   push:
     branches: [main, protected-32]
-    paths: ['synthesis/**', 'research/protected.py', 'results/protected.txt', 'src/bin/handoff*', 'src/bin/handoff/**', '.github/workflows/protected.yml']
+    paths: ['synthesis/**', 'research/protected.py', 'results/protected.txt', 'research/phase.py', 'results/phase.txt', 'src/bin/handoff*', 'src/bin/handoff/**', '.github/workflows/protected.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,3 +26,10 @@ jobs:
         run: |
           sh synthesis/check-protected.sh
           sha256sum synthesis/generated/protected.rs
+      - name: Compare the 48-bit phase code against the 49-bit full code
+        run: |
+          set -eo pipefail
+          python3 research/phase.py | tee "$RUNNER_TEMP/phase"
+          cmp results/phase.txt "$RUNNER_TEMP/phase"
+          sh synthesis/check-extended.sh
+          sha256sum synthesis/generated/phase.rs synthesis/generated/extended.rs

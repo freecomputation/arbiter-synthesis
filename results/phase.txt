@@ -1,0 +1,8 @@
+phase=1 prefixes=388 triples=1666447310848 demand46=78323023609856 capacity46=70368744177664
+phase=0 prefixes=391 triples=1679332212736 demand46=78928613998592 capacity46=70368744177664
+clean=41 detect_one=42 correct_one=47 correct_one_detect_two=48
+classes48_constructed=2199023255552 classes48_upper=2932031007402 whole_blocks_lower=512 whole_blocks_upper=682
+phase=1 clean_roundtrips=388 singles_corrected=18624 doubles_rejected=437664
+phase=0 clean_roundtrips=391 singles_corrected=18768 doubles_rejected=441048
+wrong_phase_accepted_wrong=776 wrong_phase_rejected=3
+zero_frame_odd=(1,1,0) zero_frame_even=(2,2,0)
