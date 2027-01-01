@@ -1,5 +1,9 @@
 # Milestone 7 · What must persist?
 
+The [general proof](minimum-state.md) now explains the 14 merges below
+and gives exact counts for independent issue limits, two tie policies
+and three rules for failure reports.
+
 **Computation alone does not require an operating system.** In this
 model, certain histories require different future decisions. The system
 must preserve enough information to distinguish those histories until
