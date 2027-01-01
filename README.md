@@ -1,7 +1,8 @@
 # arbiter-synthesis
 
-**Milestone 1 · The necessity of arbitration**
-Free Computation
+**Milestone 1 · The necessity of arbitration** · Free Computation
+
+[Mathematical analysis](docs/milestone-1.md) · [Replication and test results](results/README.md)
 
 Two clients request an exclusive resource. Can they decide independently
 who may use it? When coordination is necessary, how much history must
@@ -24,7 +25,7 @@ cargo run --offline --locked --release
 cargo test --offline --locked --release
 ```
 
-Watch the [recorded run](results/lifecycle.txt). The first deployment
+Inspect the [recorded run](results/lifecycle.txt). The first deployment
 occurs before round 4. A quiet interval does not permit removal. Once B's
 access is revoked, A advances in round 8 while the arbiter call count stays
 at four. Readmission triggers a fresh search.
