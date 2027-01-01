@@ -91,6 +91,16 @@ impl Profile {
         Some(Self::new(bundles))
     }
 
+    /// Keep the original bundles for selected clients, disabling all others.
+    pub fn restrict(self, mask: u8) -> Self {
+        Self {
+            exclusive: self.exclusive & mask,
+            slots: self.slots & mask,
+            readers: self.readers & mask,
+            writers: self.writers & mask,
+        }
+    }
+
     pub fn active(self) -> u8 {
         self.exclusive | self.slots | self.readers | self.writers
     }

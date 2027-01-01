@@ -1,0 +1,11 @@
+event                       admit   queue held  failed phase
+A and B request X           11      11    00    00     0
+B starts operation 1        11      01    10    00     1
+revoke B, retire table      01      01    10    00     off
+A still blocked             01      01    10    00     off
+B fails                     01      01    10    10     off
+reject stale fence          01      01    10    10     off
+device confirms stop        01      01    00    00     off
+A starts operation 1        01      00    01    00     off
+reject late B completion    01      00    01    00     off
+A finishes                  01      00    00    00     off
