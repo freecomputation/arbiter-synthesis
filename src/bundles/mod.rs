@@ -123,3 +123,8 @@ impl Profile {
         }
     }
 }
+
+mod plan;
+mod verify;
+pub use plan::{synthesize, Edge, Plan};
+pub use verify::{check, Violation};

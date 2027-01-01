@@ -1,0 +1,10 @@
+profiles 20736
+direct (including empty) 1100
+mediated 19636
+valid local policies across profiles 2813
+minimum groups 0 profiles 1
+minimum groups 1 profiles 1099
+minimum groups 2 profiles 7932
+minimum groups 3 profiles 8856
+minimum groups 4 profiles 2848
+verified phase/request pairs (including direct) 768289
