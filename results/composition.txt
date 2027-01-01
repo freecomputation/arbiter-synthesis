@@ -1,0 +1,8 @@
+profiles 20736
+client partitions checked 247732
+independent partitions 36068
+local arbiters 0 profiles 1100
+local arbiters 1 profiles 19348
+local arbiters 2 profiles 288
+profiles with more product states than the global minimum 288
+verified product state/request pairs 777505

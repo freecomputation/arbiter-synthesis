@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 pub mod bundles;
+pub mod composition;
 pub mod direct;
 pub mod model;
 pub mod ownership;
