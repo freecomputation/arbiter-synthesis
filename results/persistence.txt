@@ -1,0 +1,8 @@
+events=17 reachable=152 transitions=2584 rejected=1685
+minimum classes for acceptance and grants 101 with tickets and errors 138
+acceptance and grant classes with no admissions 21 fully drained and healthy 9
+events=27 reachable=277 transitions=7479 rejected=5686
+minimum classes for acceptance and grants 263 with tickets and errors 263
+acceptance and grant classes with no admissions 84 fully drained and healthy 9
+same admission, queue and issue numbers after retirement
+B still owns X -> wait, B finished -> issue A
