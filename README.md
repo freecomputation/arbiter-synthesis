@@ -32,6 +32,11 @@ Theseus ready report. Both proofs include matching constructions.
 | [No history or starting order](docs/protected.md) | 42 | 43 | 48 | 49 |
 | [Trusted start and strict alternation](docs/phase.md) | 41 | 42 | 47 | 48 |
 
+**[Experiment 36](docs/lazy.md) asks when the receiver must read the last bit.**
+For a distance-four frame the last read is necessary exactly when the
+observed prefix is one change from a legal prefix. The proof covers
+any fixed choice of the last coordinate. [Enumeration](results/lazy.txt)
+
 **[Experiment 35](docs/split.md) allows a bad estimate and a flipped message bit at the same time.**
 The same six bytes suffice for correction. If the receiver must also
 reject every two-bit message error, the minimum rises to 49 bits. The

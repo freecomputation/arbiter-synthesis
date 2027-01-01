@@ -2,7 +2,7 @@ name: Protected handoff
 on:
   push:
     branches: [main, protected-32, side-34, split-35]
-    paths: ['synthesis/**', 'research/protected.py', 'results/protected.txt', 'research/phase.py', 'results/phase.txt', 'research/side_bit.py', 'research/split.py', 'results/split.txt', 'results/side-bit.txt', 'src/bin/handoff*', 'src/bin/handoff/**', '.github/workflows/protected.yml']
+    paths: ['synthesis/**', 'research/protected.py', 'results/protected.txt', 'research/phase.py', 'results/phase.txt', 'research/side_bit.py', 'research/split.py', 'research/lazy.py', 'results/lazy.txt', 'results/split.txt', 'results/side-bit.txt', 'src/bin/handoff*', 'src/bin/handoff/**', '.github/workflows/protected.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,3 +47,8 @@ jobs:
           cmp results/split.txt "$RUNNER_TEMP/split"
           sh synthesis/check-split.sh
           sha256sum synthesis/generated/split.rs
+      - name: Verify the conditional last read
+        run: |
+          set -eo pipefail
+          python3 research/lazy.py | tee "$RUNNER_TEMP/lazy"
+          cmp results/lazy.txt "$RUNNER_TEMP/lazy"
