@@ -1,8 +1,8 @@
-# Verification across all seven milestones
+# Verification across all seven milestones and the minimum-state proofs
 
 [Conclusion](../docs/milestone-7.md) · [Source guide](../README.md) · [Test sources](../tests/)
 
-All 47 tests passed in debug and release on Linux x86-64 with Rust and
+All 56 tests passed in debug and release on Linux x86-64 with Rust and
 Cargo 1.85.1. The library also cross-compiled for i686 Linux. The latter
 was a compile check only. All computation, graph search, reference models
 and circuit generation are written in Rust. External tools perform Verilog
@@ -10,8 +10,20 @@ simulation, logic synthesis, placement and routing.
 
 ## Reproduce the host results
 
-Run from the repository root. These commands use an empty Cargo cache.
-The final comparisons should print no differences.
+Run the [replay script](../research/replay.sh) from the repository root.
+It creates temporary Cargo and build directories, runs both test profiles,
+rebuilds the standalone checkers with rustc and checks all the text results
+and both new CSV summaries. It also compares every transition of both
+implementations. It requires a POSIX shell, Cargo, rustc, a host linker,
+mktemp, diff and cmp.
+
+```sh
+sh research/replay.sh
+```
+
+For a manual replay of the original seven experiments, use these commands.
+They use an empty Cargo cache. The final comparisons should print no
+differences.
 
 ```sh
 set -eu
@@ -61,6 +73,7 @@ cargo build --offline --locked --release --lib --target i686-unknown-linux-gnu
 | Is a single controller required? | [Partition search](../docs/milestone-5.md) compares all 247,732 profile and partition combinations with the computed conflict components. |
 | Can the logic run outside a software scheduling loop? | [Eight synchronous circuits](milestone-6.md) and [one asynchronous protocol circuit](milestone-7.md) passed functional simulation before and after mapping. All nine were routed and packed. |
 | What information must survive? | [Two minimization checks](../src/bin/persistence.rs) agree pair by pair. The [ROM test](../src/bin/persistence/circuit.rs) decodes and checks every original transition. |
+| Do the proofs predict the exact classes at other limits? | [Tests](../src/bin/audit_reference/predictions.rs) compare both directions of the predicted partitions, counts and depths for 384 protocols. [Full graph comparisons](../tests/audit.rs) cover the 16 cases supported in both implementations. |
 
 The host replay is independent of the FPGA toolchain. The circuit guides
 give the extra tools and commands. The results apply to the stated
@@ -68,6 +81,19 @@ contracts. The measurements include neither a physical FPGA trial nor
 independent third-party replication.
 
 ## Clean checkout
+
+The code and data at [b0982b1](https://github.com/freecomputation/arbiter-synthesis/tree/b0982b16a415ab9107a77906084ddff019999e06)
+passed all 56 tests in each build mode from empty caches. The original
+standalone audit, the runtime audit and the independent implementation
+reproduced the same 16 rows. Full transition exports matched byte for
+byte. The separate 384-row sweep matched the recorded version.
+Formatting, Clippy, library documentation and the i686 library build passed.
+The [research record](../research/README.md) describes the encodings,
+the [paper directory](../paper/) includes a reproducible source build,
+and the [archive](archive/) records regeneration of 47 files and 18
+hardware simulations.
+
+### Earlier seven-milestone baseline
 
 A fresh checkout of [9633556](https://github.com/freecomputation/arbiter-synthesis/commit/96335564454b71136948c06903854964f1dc36d0)
 passed all 47 release tests offline with empty Cargo and build caches.
