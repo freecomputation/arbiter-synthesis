@@ -1,0 +1,28 @@
+name: Protected handoff
+on:
+  push:
+    branches: [main, protected-32]
+    paths: ['synthesis/**', 'research/protected.py', 'results/protected.txt', 'src/bin/handoff*', 'src/bin/handoff/**', '.github/workflows/protected.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Reproduce the quotient, exact distances and error classifications
+        run: |
+          set -eo pipefail
+          rustc --version
+          python3 --version
+          sh synthesis/check.sh
+          python3 research/protected.py | tee "$RUNNER_TEMP/masks"
+          cmp results/protected.txt "$RUNNER_TEMP/masks"
+      - name: Rebuild the freestanding codec and test each width
+        run: |
+          sh synthesis/check-protected.sh
+          sha256sum synthesis/generated/protected.rs

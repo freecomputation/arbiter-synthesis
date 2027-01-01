@@ -1,0 +1,11 @@
+reachable_pairs=779 rejected_pairs=21 triples=3345779523584
+size=8 clean=3 detect_one=4 correct_one=6 correct_one_detect_two=7
+size=101 clean=7 detect_one=8 correct_one=11 correct_one_detect_two=12
+size=3345779523584 clean=42 detect_one=43 correct_one=48 correct_one_detect_two=49
+length47_ball_demand=160597417132032 capacity=140737488355328
+base_single_masks=48 corrected=48
+base_double_masks=1128 outside=255 miscorrected_before_range_check=873
+base_prefix_double_cases=878712 syndrome_rejections=198645 rank_rejections=24711 accepted_wrong=655356
+accepted_wrong_masks_per_prefix_min=675 max=873
+positions=1,2 syndrome=3 corrected_position=3 rank=0 decoded48=1 decoded49=reject
+extended_single_masks=49 extended_double_masks=1176 test_payloads=0,1
