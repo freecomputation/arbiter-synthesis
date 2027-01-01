@@ -20,6 +20,19 @@ set of services a general-purpose operating system provides.
 
 [Latest paper (PDF)](paper/retention.pdf) · [All papers](paper/) · [Retirement trace](results/ownership.txt) · [Reproduction](results/verification.md)
 
+## Independent updates and retained memory
+
+When two histories first become distinguishable after ten ordinary
+updates, how much state must survive? For a shortest experiment chosen
+by the specified count rule, ten events in a chain require at least
+12 different future behaviors. Ten mutually independent events require
+at least 1,025. Both bounds are sharp.
+
+The [theorem and proof](docs/independence.md) give the exact lower bound
+for each dependence order. The [Rust checks](research/independence.rs)
+cover [5,231 partial orders and two five-state sweeps](results/independence.md).
+Run `sh research/check-independence.sh` to reproduce the results.
+
 ## Memory after authority expires
 
 When can a system forget an expired permission? The [general result](docs/retention.md)

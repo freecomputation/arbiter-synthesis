@@ -2,6 +2,14 @@
 
 [Papers and sources](../paper/) · [Arbitration replay](replay.sh) · [Retention checks](check-retention.sh)
 
+## Independent updates
+
+[Forest theorem and sharp bounds](../docs/independence.md) · [Checker](independence.rs) · [Results and scope](../results/independence.md) · [Raw totals](../results/independence.txt)
+
+Run `sh research/check-independence.sh` to test five-state machines,
+construct all naturally labeled orders through size six and verify the
+counterexample for arbitrary shortest words.
+
 ## Memory after authority expires
 
 The [generalization](../docs/retention.md) gives sharp bounds and their
