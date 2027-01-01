@@ -18,7 +18,29 @@ failure model, given an ordered input stream and trusted device reports.
 The conclusion applies to this contract. It says nothing about the full
 set of services a general-purpose operating system provides.
 
-[Read the proof](docs/milestone-7.md) · [See the retirement trace](results/ownership.txt) · [Reproduce the results](results/verification.md)
+[Research paper (PDF)](paper/minimum-state.pdf) · [Proof](docs/minimum-state.md) · [Retirement trace](results/ownership.txt) · [Reproduction](results/verification.md)
+
+## Minimum state under changing admission
+
+*Minimum State for Arbitration and Outstanding Ownership Under Changing
+Admission* is a [research preprint by Free Computation](paper/).
+The [prior-art comparison](research/prior-art.md) distinguishes the
+established theory from the specific result here.
+
+For two clients on one exclusive device, the proof gives the exact minimum
+for every pair of positive lifetime issue limits. Once either client has
+spent its last issue, another tie is impossible. Forgetting whose turn it
+was accounts for **all 14 merges from 277 configurations to 263 states**
+in the original failure model. A second distinction depends on who can
+be reported failed. A failure report can reveal whether a spent client is
+still admitted, even when no new submission from that client can succeed.
+
+Two Rust implementations agree on every response and successor across
+[661,340 transitions](results/arbiter-transitions.csv.xz) in 16 graphs.
+The [extended experiment](results/variants.csv) checks 384 protocols,
+including those 16, with two tie policies and three failure rules.
+The additional cases use the reference model. The production runtime and
+the original circuit retain their original behavior.
 
 ## Run the experiment
 
@@ -29,13 +51,18 @@ programs use the Rust standard library. There are no external crates.
 ```sh
 cargo run --offline --locked --release --bin ownership
 cargo run --offline --locked --release --bin persistence
+cargo run --offline --locked --release --bin arbiter_audit
+cargo run --offline --locked --release --bin audit_reference -- --variants
 cargo test --offline --locked --release
 ```
 
 The first command replays retirement with an operation in flight. The
 second compares all transitions with a separate model, computes the
 minimum state for two response interfaces and replays two histories that
-require different decisions after retirement.
+require different decisions after retirement. The next two commands
+produce the original sweep and the extended grid. Run
+`sh research/replay.sh` to compare the outputs with the archived
+data using empty Cargo caches.
 
 ## Seven experiments
 
@@ -66,6 +93,13 @@ FPGA was attached.
 | Independent groups | [Composition](src/composition.rs), [partition census](src/bin/composition.rs) | [Counts](results/composition.txt) |
 | Hardware | [Logic compiler and CPU test](src/bin/hardware.rs) | [Host trial](results/hardware.txt) |
 | Persistence | [Exploration](src/bin/persistence.rs), [reference](src/bin/persistence/reference.rs), [circuit](src/bin/persistence/circuit.rs) | [Counts and witness](results/persistence.txt) |
+| Exact state formulas | [Runtime audit](src/bin/arbiter_audit.rs), [independent model](src/bin/audit_reference.rs), [predictions](src/bin/audit_reference/predictions.rs) | [Original sweep](results/arbiter-audit.csv), [extended sweep](results/variants.csv) |
+
+The [research record](research/README.md) preserves the original Markdown
+review and standalone checker. The [hardware archive](results/archive/)
+contains the full profile census and the nine generated designs, including
+the routed files and bitstreams. The bitstreams use automatic pin assignments
+and should never be loaded on a physical board.
 
 The default `cargo run --offline --locked --release` still runs Milestone 1.
 Use `--bin bundles -- 314` to inspect the two-slot pool with three clients.

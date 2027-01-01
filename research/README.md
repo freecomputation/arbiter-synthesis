@@ -1,5 +1,7 @@
 # Research record
 
+[Paper and source](../paper/) · [General proof](../docs/minimum-state.md) · [Updated prior-art comparison](prior-art.md) · [Complete host replay](replay.sh)
+
 The two originals in [archive](archive/) are preserved byte for byte from the
 review of [265729b](https://github.com/freecomputation/arbiter-synthesis/tree/265729bd59a080f4d85cf1647f7df39e30990885).
 They describe the repository before integration. The historical review has
@@ -51,7 +53,18 @@ The 16 graphs contain 17,756 reachable configurations in aggregate and
 661,340 transitions. SHA-256 of either full CSV, including the header
 and final newline, is
 `e80344aee842c787ec34bb0067ea18d32f981d3faa9bfda2ff4cf6fb03095ac0`.
-The commands regenerate all 14,267,026 bytes offline.
+The commands regenerate all 14,267,026 bytes offline. To compare the
+[archived transitions](../results/arbiter-transitions.csv.xz) with a
+fresh runtime export, use XZ Utils from the repository root.
+
+```sh
+set -eu
+out=$(mktemp -d)
+cargo run --offline --locked --release --bin arbiter_audit -- --transitions > "$out/runtime.csv"
+xz -dc results/arbiter-transitions.csv.xz > "$out/archive.csv"
+cmp "$out/archive.csv" "$out/runtime.csv"
+sha256sum "$out/runtime.csv"
+```
 
 ## Independent issue limits, tie rules and failure eligibility
 
