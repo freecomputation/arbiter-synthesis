@@ -18,7 +18,34 @@ failure model, given an ordered input stream and trusted device reports.
 The conclusion applies to this contract. It says nothing about the full
 set of services a general-purpose operating system provides.
 
-[Research paper (PDF)](paper/minimum-state.pdf) · [Proof](docs/minimum-state.md) · [Retirement trace](results/ownership.txt) · [Reproduction](results/verification.md)
+[Latest paper (PDF)](paper/cyclic-arbitration.pdf) · [Both papers](paper/) · [Retirement trace](results/ownership.txt) · [Reproduction](results/verification.md)
+
+## When does a spent client still matter?
+
+[Milestone 8](docs/milestone-8.md) generalizes the two-client result to a
+cyclic order of any finite size. A client can have no issues left and still
+decide which of two other clients wins. Its admission determines whether
+reconfiguration resets the turn. With three clients the first visible
+difference can come on the seventh command.
+
+For a single device and any **n ≥ 3** clients, the worst case across
+positive budgets is **2n + 1 commands** with compact replies and absent
+or holder-only failure reports. Allowing failures of admitted clients
+or holders reduces the worst case to three. With overlapping resources
+and standard reports the sharp bound is **r + 2**, where r is the largest
+number of simultaneous holders. These are lengths of the shortest tests
+for the hardest distinguishable pairs.
+
+The [counting recurrence](docs/ring-counting.md) computes minimum states
+without building the graph. [Lean 4](proofs/) checks selected arguments,
+including the impossibility of finite state for unbounded exact stale-ticket
+rejection. The [verification record](results/milestone-8.md) covers 63
+single-device graphs and 20 experiments with resource constraints.
+
+```sh
+cargo run --offline --locked --release --bin ring_counts -- 2 1 1
+cargo test --offline --locked --release --test ring --test overlap
+```
 
 ## Minimum state under changing admission
 
@@ -64,7 +91,7 @@ produce the original sweep and the extended grid. Run
 `sh research/replay.sh` to compare the outputs with the archived
 data using empty Cargo caches.
 
-## Seven experiments
+## Eight experiments
 
 | Milestone | Finding |
 | --- | --- |
@@ -75,9 +102,10 @@ data using empty Cargo caches.
 | [5. Independent arbiters](docs/milestone-5.md) | 288 profiles split into two independently acting arbiters. Preserving their independent turns takes four states. |
 | [6. Hardware](docs/milestone-6.md) | Eight synchronous designs passed RTL and mapped logic simulation and FPGA placement and routing. Four CPU threads committed 16,384 transitions in a separate replay test. |
 | [7. Persistence](docs/milestone-7.md) | The bounded failure model has 277 reachable states and 263 distinguishable response classes. A ninth circuit implements the minimized protocol. |
+| [8. Cyclic arbitration](docs/milestone-8.md) | Exact observable records, reachability, counts and separation lengths for arbitrary positive budgets, plus rank and unbounded-ticket bounds. |
 
 The four-client asynchronous runtime supports a fixed catalog, changing
-admissions and out-of-order completion. The exhaustive history search and
+admissions and out-of-order completion. The Milestone 7 search and
 ninth circuit use two clients, one exclusive device and two issues per
 client. The [hardware](results/milestone-6.md) and [protocol](results/milestone-7.md)
 experiments produced simulated, synthesized and routed designs. No physical
@@ -94,6 +122,7 @@ FPGA was attached.
 | Hardware | [Logic compiler and CPU test](src/bin/hardware.rs) | [Host trial](results/hardware.txt) |
 | Persistence | [Exploration](src/bin/persistence.rs), [reference](src/bin/persistence/reference.rs), [circuit](src/bin/persistence/circuit.rs) | [Counts and witness](results/persistence.txt) |
 | Exact state formulas | [Runtime audit](src/bin/arbiter_audit.rs), [independent model](src/bin/audit_reference.rs), [predictions](src/bin/audit_reference/predictions.rs) | [Original sweep](results/arbiter-audit.csv), [extended sweep](results/variants.csv) |
+| Arbitrary rings | [Counter](src/bin/ring_counts.rs), [oracle](src/bin/ring_reference.rs), [partitions](tests/ring.rs), [overlap](tests/overlap.rs) | [Results](results/milestone-8.md), [full records](results/ring-records/) |
 
 The [research record](research/README.md) preserves the original Markdown
 review and standalone checker. The [hardware archive](results/archive/)

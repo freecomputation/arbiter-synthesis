@@ -1,6 +1,6 @@
 # Reproducing Milestone 1
 
-[All seven milestones](verification.md) · [Milestone 2 results and replication](milestone-2.md)
+[Verification guide](verification.md) · [Milestone 2 results and replication](milestone-2.md) · [Milestone 8 results](milestone-8.md)
 
 The checked-in results are deterministic text. Both executables enumerate
 the same candidate space. The reference can be compiled as a standalone

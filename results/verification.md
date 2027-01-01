@@ -1,9 +1,10 @@
-# Verification across all seven milestones and the minimum-state proofs
+# Verification across eight milestones and the minimum-state proofs
 
-[Conclusion](../docs/milestone-7.md) · [Source guide](../README.md) · [Test sources](../tests/)
+[Cyclic arbitration](milestone-8.md) · [Source guide](../README.md) · [Test sources](../tests/) · [Lean 4](../proofs/)
 
-All 56 tests passed in debug and release on Linux x86-64 with Rust and
-Cargo 1.85.1. The library also cross-compiled for i686 Linux. The latter
+All 68 debug and 69 release tests passed on Linux x86-64 with Rust and
+Cargo 1.85.1. Release adds a full enumeration and pointwise comparison
+of six five-client graphs. The library also cross-compiled for i686 Linux. The latter
 was a compile check only. All computation, graph search, reference models
 and circuit generation are written in Rust. External tools perform Verilog
 simulation, logic synthesis, placement and routing.
@@ -80,7 +81,7 @@ give the extra tools and commands. The results apply to the stated
 contracts. The measurements include neither a physical FPGA trial nor
 independent third-party replication.
 
-## Clean checkout
+## Earlier clean checkout
 
 The code and data at [b0982b1](https://github.com/freecomputation/arbiter-synthesis/tree/b0982b16a415ab9107a77906084ddff019999e06)
 passed all 56 tests in each build mode from empty caches. The original
