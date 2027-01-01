@@ -17,8 +17,8 @@ jobs:
       - name: Generate and check the handoff modules
         run: |
           rustc --version
-          rustfmt --edition=2021 src/bin/handoff.rs tests/handoff.rs synthesis/replay.rs
-          for f in src/bin/handoff.rs src/bin/handoff/tests.rs src/bin/handoff/verify.rs tests/handoff.rs synthesis/replay.rs; do
+          rustfmt --edition=2021 src/bin/handoff.rs tests/handoff.rs synthesis/replay.rs synthesis/arbiter.rs
+          for f in src/bin/handoff.rs src/bin/handoff/tests.rs src/bin/handoff/verify.rs tests/handoff.rs synthesis/replay.rs synthesis/arbiter.rs; do
             echo "begin $f"
             sed 's/^/out|/' "$f"
             echo "end $f"
@@ -29,3 +29,7 @@ jobs:
           sh synthesis/check.sh "$RUNNER_TEMP/zero.mealy" "$RUNNER_TEMP/offset.mealy"
           cargo test --offline --locked --release --bin handoff --test handoff -- --nocapture --test-threads=1
           cargo clippy --offline --locked --release --bin handoff --no-deps -- -D warnings
+      - name: Replay the cap-two arbitration archive
+        run: sh synthesis/check-arbiter.sh
+      - name: Run the full test suite
+        run: cargo test --offline --locked --release
