@@ -43,6 +43,11 @@ fn depth(caps: &[u8], standard: bool) -> (usize, usize) {
 fn independent_graphs_agree_with_counts_and_sharp_depths() {
     let csv = run(ORACLE, &[]);
     assert_eq!(csv, include_str!("../results/ring.csv"));
+    check_summary(&csv, 57);
+    check_summary(include_str!("../results/ring-five.csv"), 6);
+}
+
+fn check_summary(csv: &str, expected: usize) {
     let mut lines = csv.lines().skip(1);
     let mut graphs = 0;
     while let Some(first) = lines.next() {
@@ -65,7 +70,7 @@ fn independent_graphs_agree_with_counts_and_sharp_depths() {
         }
         assert!(predicted.next().is_none());
     }
-    assert_eq!(graphs, 57);
+    assert_eq!(graphs, expected);
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Hash)]
@@ -170,9 +175,25 @@ impl Bijection {
 
 #[test]
 fn every_reachable_record_has_exactly_the_predicted_pointers_and_response_classes() {
-    let states = run(ORACLE, &["--states"]);
+    check_records(
+        &run(ORACLE, &["--states"]),
+        include_str!("../results/ring.csv"),
+    );
+}
+
+// These six graphs alone have over 30 million edges. Keep debug builds
+// lightweight while always checking the saved counts above.
+#[cfg(not(debug_assertions))]
+#[test]
+fn five_clients_agree_on_all_pointers_and_both_partitions() {
+    let five = include_str!("../results/ring-five.csv");
+    assert_eq!(run(ORACLE, &["--five"]), five);
+    check_records(&run(ORACLE, &["--five", "--states"]), five);
+}
+
+fn check_records(states: &str, summary: &str) {
     let mut lines = states.lines().skip(1);
-    for row in include_str!("../results/ring.csv").lines().skip(1) {
+    for row in summary.lines().skip(1) {
         let cols: Vec<_> = row.split(',').collect();
         let caps = digits(cols[0]);
         let mut bijections = [Bijection::default(), Bijection::default()];

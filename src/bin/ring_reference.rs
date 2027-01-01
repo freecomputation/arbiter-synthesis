@@ -1,5 +1,6 @@
 //! Standalone finite-state oracle for a rotating one-device arbiter.
-//! Run without arguments for the complete sweep or use --states to print
+//! Run without arguments for the main sweep, --five for the larger graphs,
+//! or use --states to print
 //! the two class identifiers of every reachable concrete state.
 //! No reachability criterion or proposed equivalence is used here.
 #![forbid(unsafe_code)]
@@ -12,7 +13,8 @@ const CASES: [&str; 19] = [
     "1", "2", "11", "12", "21", "22", "111", "112", "121", "122", "211", "212", "221", "222",
     "1111", "1121", "123", "431", "2111",
 ];
-const WIDTH: usize = 4;
+const FIVE: [&str; 2] = ["11111", "11211"];
+const WIDTH: usize = 5;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Mode {
@@ -265,7 +267,7 @@ struct Partition {
     depth: usize,
 }
 
-fn sweep(mut out: impl Write, states: bool) -> io::Result<()> {
+fn sweep(mut out: impl Write, cases: &[&str], states: bool) -> io::Result<()> {
     if states {
         writeln!(
             out,
@@ -277,7 +279,7 @@ fn sweep(mut out: impl Write, states: bool) -> io::Result<()> {
             "budgets,mode,reachable,compact,detailed,transitions,compact_depth,detailed_depth"
         )?;
     }
-    for digits in CASES {
+    for &digits in cases {
         for mode in [Mode::None, Mode::Standard, Mode::Holder] {
             let graph = Graph::explore(&Protocol::new(digits, mode));
             let compact = graph.refine(false);
@@ -319,15 +321,17 @@ fn sweep(mut out: impl Write, states: bool) -> io::Result<()> {
 }
 
 fn main() -> io::Result<()> {
-    let states = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
-        [] => false,
-        [flag] if flag == "--states" => true,
+    let (cases, states) = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
+        [] => (&CASES[..], false),
+        [flag] if flag == "--states" => (&CASES[..], true),
+        [flag] if flag == "--five" => (&FIVE[..], false),
+        [flag, states] if flag == "--five" && states == "--states" => (&FIVE[..], true),
         _ => {
-            eprintln!("usage: ring_reference [--states]");
+            eprintln!("usage: ring_reference [--five] [--states]");
             std::process::exit(2)
         }
     };
-    sweep(io::BufWriter::new(io::stdout().lock()), states)
+    sweep(io::BufWriter::new(io::stdout().lock()), cases, states)
 }
 
 #[cfg(test)]
