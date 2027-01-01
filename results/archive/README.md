@@ -56,3 +56,16 @@ pack_results mapped.v service* | cmp - "$archive/service.tar.xz"
 xz -T1 -6 -c bundle-census.csv | cmp - "$archive/bundle-census.csv.xz"
 sha256sum -- * | cmp - "$archive/contents.sha256"
 ```
+
+## Regeneration check
+
+A separate build using Rust 1.85.1 regenerated the census, RTL, benches
+and ROM. Both Rust census implementations agreed on every line. The
+hardware tool versions in the [replay guide](../milestone-6.md#replay)
+reproduced all nine mapped designs, routed configurations and bitstreams
+using a 12 MHz target and router seed 1. Every regenerated file matched
+its digest. Each bitstream also survived unpacking and repacking unchanged.
+
+RTL and mapped simulations each passed the 1,216 synchronous vectors,
+7,479 service transitions and 1,385 reserved service inputs. These are
+functional simulations. Timing on a physical board remains unmeasured.

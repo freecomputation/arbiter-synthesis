@@ -52,3 +52,26 @@ The 16 graphs contain 17,756 reachable configurations in aggregate and
 and final newline, is
 `e80344aee842c787ec34bb0067ea18d32f981d3faa9bfda2ff4cf6fb03095ac0`.
 The commands regenerate all 14,267,026 bytes offline.
+
+## Independent issue limits, tie rules and failure eligibility
+
+The [extended table](../results/variants.csv) varies both caps from 1
+through 8 independently, switches between fixed B priority and rotating
+priority and uses three choices for failure reports. `None` omits both
+failure and fence commands. `Standard` permits reporting a healthy
+admitted client or holder. `HolderOnly` requires a healthy holder.
+The latter two modes have identical fencing and completion rules.
+
+```sh
+cargo run --offline --locked --release --bin audit_reference -- --variants
+cargo test --offline --locked --release --bin audit_reference
+```
+
+The command-line model computes the table from transitions alone.
+The [test-only code](../src/bin/audit_reference/predictions.rs) checks
+the closed forms, the exact partitions in both directions and the depths
+before comparing the whole table to the saved CSV. Across 384 protocols
+it checks 343,456 reachable configurations and 12,889,120 transitions.
+These totals include the 16 graphs above. The other 368 graphs are
+experiments in the separate model. The production API and hardware
+retain their original contracts.
