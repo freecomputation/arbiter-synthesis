@@ -2,103 +2,74 @@
 
 **Free Computation** · Rust
 
-When do computations need an arbiter to share resources? How much state
-must it remember, and when can the system remove it?
+When must computations coordinate, and what must survive after the
+arbiter disappears?
 
-This repository models those questions in synchronous rounds. The core
+**A scheduling table can retire while an outstanding grant still matters.**
+Suppose B starts an operation on an exclusive device and loses permission
+to start another. A is now the only eligible requester. Once B finishes,
+A may proceed. Until then, A must wait. Who may start next and who still
+owns the device are different facts.
+
+The experiments establish when those facts require retained state. They
+also give a counterexample to the claim that a permanent software kernel
+is inevitable. A clocked circuit can make every decision in the bounded
+failure model, given an ordered input stream and trusted device reports.
+The conclusion applies to this contract. It says nothing about the full
+set of services a general-purpose operating system provides.
+
+[Read the proof](docs/milestone-7.md) · [See the retirement trace](results/ownership.txt) · [Reproduce the results](results/verification.md)
+
+## Run the experiment
+
+Rust 1.85 or later and Cargo suffice for all host experiments. The core
 uses `#![no_std]`, forbids unsafe code and needs no allocator. The host
-programs use the standard library. Rust 1.85 or later and Cargo suffice.
-There are no external crates.
-
-## Milestone 2 · Multiple clients and heterogeneous resources
-
-[Model and proof](docs/milestone-2.md) · [Tests and replication](results/milestone-2.md) · [Census](results/bundle-census.txt) · [Recorded run](results/bundle-lifecycle.txt)
-
-Four clients can each request a bundle consisting of an exclusive device,
-a slot in a two-slot pool, read or write access to a shared object, or a
-combination of these. Each grant covers the entire bundle.
-
-**The minimum number of arbiter states equals the fewest feasible groups
-needed to serve every client** when arbitration is necessary. Across
-20,736 profiles, 1,100 allow direct access, including the empty profile.
-The other 19,636 need two, three or four states. A continuously requesting
-client gets service within that many rounds under a fixed contract.
-
-A simple example shows why the resource model matters. Three clients want
-one pool slot each. Any pair fits. All three together need arbitration.
-Give all three read access to the shared object instead, and they can
-proceed independently.
+programs use the Rust standard library. There are no external crates.
 
 ```sh
-cargo run --offline --locked --release --bin bundles
-cargo run --offline --locked --release --bin bundles -- 314
-cargo run --offline --locked --release --bin bundle_census
+cargo run --offline --locked --release --bin ownership
+cargo run --offline --locked --release --bin persistence
 cargo test --offline --locked --release
 ```
 
-The first command deploys, replaces and retires a controller while the
-clients continue working. The second prints the complete transition table
-for the three-client pool example. Use any profile ID from 0 to 20735.
-The census validates every profile, and the tests compare every census
-row with a [standalone Rust implementation](src/bin/bundle_reference.rs).
+The first command replays retirement with an operation in flight. The
+second compares all transitions with a separate model, computes the
+minimum state for two response interfaces and replays two histories that
+require different decisions after retirement.
 
-[Resource model](src/bundles/mod.rs) · [Synthesis](src/bundles/plan.rs) · [Verification](src/bundles/verify.rs) · [Runtime](src/bundles/runtime.rs)
+## Seven experiments
 
-## Milestone 1 · The necessity of arbitration
+| Milestone | Finding |
+| --- | --- |
+| [1. Necessity](docs/milestone-1.md) | Two private request bits cannot resolve a simultaneous claim to X. Alternating tie winners requires one bit of history. |
+| [2. Heterogeneous resources](docs/milestone-2.md) | 19,636 of 20,736 profiles need a controller. Its minimum state count equals the smallest feasible cover size. |
+| [3. Asynchronous operations](docs/milestone-3.md) | Outstanding grants survive admission changes. Of 389,902 handoffs tested, 265,112 had to wait. |
+| [4. Failure and recovery](docs/milestone-4.md) | Client failure alone cannot establish that a device stopped. A matching completion or confirmed fence permits release. |
+| [5. Independent arbiters](docs/milestone-5.md) | 288 profiles split into two independently acting arbiters. Preserving their independent turns takes four states. |
+| [6. Hardware](docs/milestone-6.md) | Eight synchronous designs passed RTL and mapped logic simulation and FPGA placement and routing. Four CPU threads committed 16,384 transitions in a separate replay test. |
+| [7. Persistence](docs/milestone-7.md) | The bounded failure model has 277 reachable states and 263 distinguishable response classes. A ninth circuit implements the minimized protocol. |
 
-[Mathematical analysis](docs/milestone-1.md) · [Replication and test results](results/README.md)
+The four-client asynchronous runtime supports a fixed catalog, changing
+admissions and out-of-order completion. The exhaustive history search and
+ninth circuit use two clients, one exclusive device and two issues per
+client. The [hardware](results/milestone-6.md) and [protocol](results/milestone-7.md)
+experiments produced simulated, synthesized and routed designs. No physical
+FPGA was attached.
 
-Two clients request an exclusive resource. Can they decide independently
-who may use it? When coordination is necessary, how much history must
-an arbiter remember? When can the system remove it?
+## Source guide
 
-The Rust model admits both clients without an arbiter if simultaneous
-requests are ruled out. When both can request together, no independent
-policy works. A synthesized two-state machine gives every nonempty round
-to one requester and alternates winners on successive ties. **One bit of
-history is necessary and sufficient** under these rules.
+| Experiment | Core or driver | Recorded output |
+| --- | --- | --- |
+| Two-client search | [Model](src/model.rs), [synthesis](src/synthesis.rs), [checker](src/verify.rs), [reference](src/bin/reference.rs) | [Counts](results/census.txt), [demo](results/lifecycle.txt) |
+| Four-client search | [Bundles](src/bundles/mod.rs), [synthesis](src/bundles/plan.rs), [checker](src/bundles/verify.rs), [reference](src/bin/bundle_reference.rs) | [Counts](results/bundle-census.txt), [demo](results/bundle-lifecycle.txt) |
+| Asynchronous ownership | [Runtime](src/ownership.rs), [driver](src/bin/ownership.rs) | [Trace](results/ownership.txt) |
+| Independent groups | [Composition](src/composition.rs), [partition census](src/bin/composition.rs) | [Counts](results/composition.txt) |
+| Hardware | [Logic compiler and CPU test](src/bin/hardware.rs) | [Host trial](results/hardware.txt) |
+| Persistence | [Exploration](src/bin/persistence.rs), [reference](src/bin/persistence/reference.rs), [circuit](src/bin/persistence/circuit.rs) | [Counts and witness](results/persistence.txt) |
 
-### Run the experiment
-
-```sh
-cargo run --offline --locked --release
-cargo test --offline --locked --release
-```
-
-Inspect the [recorded run](results/lifecycle.txt). The first deployment
-occurs before round 4. A quiet interval does not permit removal. Once B's
-access is revoked, A advances in round 8 while the arbiter call count stays
-at four. Readmission triggers a fresh search.
-
-### Exhaustive comparison
-
-| Model | Candidates | Valid |
-| --- | ---: | ---: |
-| Private inputs, overlap excluded | 16 | 1 |
-| Private inputs, overlap allowed | 16 | 0 |
-| One-state controller | 81 | 0 |
-| Two-state controller | 1,679,616 | 2 |
-
-```sh
-cargo run --offline --locked --release --bin census
-cargo run --offline --locked --release --bin reference
-```
-
-Both searches must reproduce [the same table IDs](results/census.txt).
-The [main checker](src/verify.rs) explores all reachable combinations of
-machine state and previous tie winner. The [reference](src/bin/reference.rs)
-uses a separate set of distinguishing input traces, with no library import.
-
-### Implementation
-
-- [Model](src/model.rs) and [direct policies](src/direct.rs)
-- [Table synthesis](src/synthesis.rs) and [runtime](src/runtime.rs)
-- [Demonstration](src/bin/demo.rs) and [tests](tests/)
-
-This is a finite synchronous model. The environment supplies the admission
-contract. The library decides whether to synthesize or retire a table.
-Retirement drops the live controller. The evaluator remains available.
-Hardware arbitration, asynchronous I/O and native code generation are
-outside this experiment.
+The default `cargo run --offline --locked --release` still runs Milestone 1.
+Use `--bin bundles -- 314` to inspect the two-slot pool with three clients.
+The [original replay](results/README.md) and [bundle replay](results/milestone-2.md)
+remain available.
 
 [AGPL-3.0](LICENSE)
