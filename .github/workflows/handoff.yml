@@ -1,0 +1,33 @@
+name: Handoff compiler
+on:
+  push:
+    branches: [synthesis-check, main]
+    paths: ['synthesis/**', 'src/bin/handoff.rs', 'src/bin/handoff/**', 'tests/handoff.rs', '.github/workflows/handoff.yml', 'docs/synthesis.md', 'results/synthesis.*', 'results/arbiter-transitions.csv.xz']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Generate and check the handoff modules
+        run: |
+          rustc --version
+          rustfmt --edition=2021 --check src/bin/handoff.rs tests/handoff.rs synthesis/replay.rs synthesis/arbiter.rs
+          sh synthesis/check.sh > "$RUNNER_TEMP/replay.txt"
+          sh synthesis/check-arbiter.sh >> "$RUNNER_TEMP/replay.txt"
+          cat "$RUNNER_TEMP/replay.txt"
+          diff -u results/synthesis.txt "$RUNNER_TEMP/replay.txt"
+      - name: Exercise the zero-bit and nonzero-start cases
+        run: |
+          printf 'mealy 3 1 2\n2 1/0\n0 0/77\n1 2/0\n' > "$RUNNER_TEMP/zero.mealy"
+          printf 'mealy 2 1 1\n1 0/2\n0 1/0\n' > "$RUNNER_TEMP/offset.mealy"
+          sh synthesis/check.sh "$RUNNER_TEMP/zero.mealy" "$RUNNER_TEMP/offset.mealy"
+      - name: Lint the handoff compiler
+        run: cargo clippy --offline --locked --release --bin handoff --no-deps -- -D warnings
+      - name: Run the project tests and exhaustive protocol sweep
+        run: cargo test --offline --locked --release -- --nocapture

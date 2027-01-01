@@ -2,6 +2,14 @@
 
 [Papers and sources](../paper/) · [Arbitration replay](replay.sh) · [Retention checks](check-retention.sh)
 
+## Minimum handoff implementations
+
+[Contract and proof](../docs/synthesis.md) · [Compiler](../src/bin/handoff.rs) · [Certificate checker](../src/bin/handoff/verify.rs) · [Measurements](../results/synthesis.md) · [Checksums](../results/synthesis.txt)
+
+Run `sh synthesis/check.sh` to verify the rotor and delayed protocols.
+Run `sh synthesis/check-arbiter.sh` to replay three observer contracts
+from the two-client arbitration archive.
+
 ## Independent updates
 
 [Forest theorem and sharp bounds](../docs/independence.md) · [Checker](independence.rs) · [Results and scope](../results/independence.md) · [Raw totals](../results/independence.txt)

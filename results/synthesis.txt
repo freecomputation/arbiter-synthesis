@@ -1,0 +1,25 @@
+rotor.mealy
+verified all reachable transitions and 28 class pairs
+compiled Rust: 32 reachable transitions, 8 codes, 3 bits
+d8a32e7227ac5e56f9f5e4cf22c65a7f3854165de33c4607554a8a9f8e39f217  rotor.rs
+bde1cd727b39672f0300ac6bddc3770c358c4fd21d7109c7cd6839104a381603  rotor.txt
+delayed.mealy
+verified all reachable transitions and 10 class pairs
+compiled Rust: 64 reachable transitions, 5 codes, 3 bits
+8e6c7023ad48ae5dec3ef85af7064669e2f153100d5bb1ca0b2bbd7138baaf2c  delayed.rs
+f50875ef495c95e7cf7fe6404bc037b43ffe3c48d154cf535a4e0ef74107d622  delayed.txt
+compact.mealy
+verified all reachable transitions and 5050 class pairs
+compiled Rust: 2584 reachable transitions, 101 codes, 7 bits
+0a639f4569e2918b9a9d6345d2a25ec5f34b3b3a2fcac5d65a7f4fb15f16ca25  custom.rs
+28d5e8d399c01036139491d8c6ca46c90ca419173aeadda18ac1b7d338b8edd6  custom.txt
+detailed.mealy
+verified all reachable transitions and 9453 class pairs
+compiled Rust: 2584 reachable transitions, 138 codes, 8 bits
+689109a17c553d25ba59d22fb052df78e472ed5dfd1eaa31a9c041c2398971d7  custom.rs
+c3cac0f753e8a2a5c015ffba272fbcd6f251e2338c8c350827462404f5eaaeca  custom.txt
+failure.mealy
+verified all reachable transitions and 34453 class pairs
+compiled Rust: 7479 reachable transitions, 263 codes, 9 bits
+5324a08cd5a7aff3f2517451dfc8b69720ed5d861db5617e14882252f7e5117a  custom.rs
+7900399e08d455080fda3987d85f9fdbde9b4e663c0494d99e0880df9b604dfe  custom.txt
