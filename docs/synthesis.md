@@ -183,3 +183,14 @@ may need a different representation. The [replay harness](../synthesis/replay.rs
 checks the compiled functions for each supplied table. The proof concerns
 the abstract transition system. There is no formal verification of the
 Rust toolchain, real device or operating system here.
+
+## Extension to several possible receivers
+
+The [Theseus experiments 44–45](https://github.com/freecomputation/theseus/tree/main/continuity)
+alter the contract above. The receiver can be chosen after a label is
+sent, and each receiver sees a private context and a projection of the
+replies. An acceptable label for a single use can be inadequate for
+another transfer. See the [closed-cover argument](https://github.com/freecomputation/theseus/blob/main/continuity/theory.md)
+and [explicit shift-register bound](https://github.com/freecomputation/theseus/blob/main/continuity/relay-bound.md).
+These use a separate Python compiler with a JSON input format and preserve
+the original Rust tool and its table format.

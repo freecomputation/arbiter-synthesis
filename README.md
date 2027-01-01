@@ -20,6 +20,18 @@ set of services a general-purpose operating system provides.
 
 [The Mathematics of Computational Continuity (PDF)](https://freecomputation.org/papers/continuity.pdf) · [Retention paper (PDF)](paper/retention.pdf) · [All papers](paper/) · [Retirement trace](results/ownership.txt) · [Reproduction](results/verification.md)
 
+## Can a successor hand off again?
+
+[Experiments 44 and 45](https://freecomputation.org/delegation.html)
+let the next receiver be chosen after the message is written. A single
+handoff can require just one bit while the minimum for repeated transfers
+grows without bound across a family of finite models. The
+[Theseus companion compiler](https://github.com/freecomputation/theseus/tree/main/continuity)
+calculates both minima for small explicit protocols, gives counterexamples
+to insufficient single-use codes and emits Rust and C tables.
+[Proofs](https://github.com/freecomputation/theseus/blob/main/continuity/theory.md)
+· [QEMU replay](https://github.com/freecomputation/theseus/actions/runs/53219385523)
+
 ## How much space does fault tolerance cost?
 
 A six-byte frame can provide different guarantees.
