@@ -17,18 +17,4 @@ jobs:
       - name: Generate and check the handoff modules
         run: |
           rustc --version
-          rustfmt --edition=2021 src/bin/handoff.rs
-          echo "begin src/bin/handoff.rs"
-          sed 's/^/out|/' src/bin/handoff.rs
-          echo "end src/bin/handoff.rs"
-          rustc --edition=2021 -D warnings -C overflow-checks=yes -O src/bin/handoff.rs -o "$RUNNER_TEMP/emit"
-          for name in rotor delayed; do
-            for act in report emit; do
-              echo "begin $name $act"
-              "$RUNNER_TEMP/emit" "$act" "synthesis/$name.mealy" | sed 's/^/out|/'
-              echo "end $name $act"
-            done
-            "$RUNNER_TEMP/emit" emit "synthesis/$name.mealy" > "$RUNNER_TEMP/$name.rs"
-            { echo '#![no_std]'; cat "$RUNNER_TEMP/$name.rs"; } > "$RUNNER_TEMP/wrap.rs"
-            rustc --edition=2021 -D warnings --crate-type lib "$RUNNER_TEMP/wrap.rs" -o "$RUNNER_TEMP/$name.rlib"
-          done
+          sh synthesis/check.sh
