@@ -12,6 +12,8 @@ cause the receiver to change an undamaged stream bit.
 [Generator](../synthesis/protect.py) · [Generated Rust](../synthesis/generated/protected.rs) ·
 [Theseus model](https://github.com/freecomputation/theseus/blob/main/equivalence/model.rs)
 
+[Live kernel experiment](https://github.com/freecomputation/theseus/blob/main/shield.md) · [QEMU log](https://github.com/freecomputation/theseus/blob/main/shield-results.txt)
+
 ## 1. Count the decisions before protecting the bits
 
 The [handoff compiler](synthesis.md) merges finite protocol states only
@@ -195,7 +197,7 @@ reachable set.
 
 ## 5. Reproduction and attribution
 
-From the repository root with Python 3.10 or later run
+From the repository root with Python 3.10 or later and Rust 2021 run
 
 ```sh
 set -eu
@@ -210,6 +212,11 @@ extended construction at payloads 0 and 1. The reachability, distance
 and translation arguments above cover arbitrary valid payloads. The
 second command exercises generated code. The mathematical check does
 not run QEMU or verify the compiler or a physical device.
+
+[Experiment 33](phase.md) gives a second optimal six-byte construction
+when the receiver knows the starting owner and alternation is mandatory.
+It compares that construction with the 49-bit extension above. Both are
+available as generated Rust modules.
 
 The code construction, distance criteria and sphere bound are classical.
 See R. W. Hamming, [Error Detecting and Error Correcting Codes](https://doi.org/10.1002/j.1538-7305.1950.tb00463.x),

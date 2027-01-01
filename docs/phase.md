@@ -8,9 +8,12 @@ two-bit error in a Theseus ready handoff. Without a reliable hint about
 the past, the same guarantee requires 49 bits. The missing bit of
 information comes from the schedule.
 
+[Generated six-byte code](../synthesis/generated/phase.rs) · [Seven-byte comparison](../synthesis/generated/extended.rs) ·
 [Independent checker](../research/phase.py) · [Recorded output](../results/phase.txt) ·
 [Experiment 32 and the fault model](protected.md) ·
 [Ready-state model](https://github.com/freecomputation/theseus/tree/main/equivalence)
+
+[Live kernel experiment](https://github.com/freecomputation/theseus/blob/main/phase.md) · [QEMU log](https://github.com/freecomputation/theseus/blob/main/phase-results.txt)
 
 ## 1. Where the side information comes from
 
@@ -187,11 +190,12 @@ analysis of what the receiver can infer.
 
 ## 6. Evidence and scope
 
-From the repository root with Python 3.10 or later run
+From the repository root with Python 3.10 or later and Rust 2021 run
 
 ```sh
 set -eu
 python3 research/phase.py | cmp results/phase.txt -
+sh synthesis/check-extended.sh
 ```
 
 The checker builds cursor sets by forward transitions and verifies both
@@ -202,6 +206,13 @@ deterministic stream per reachable prefix it exercises 779 clean frames,
 overall parity position. It reverses phase on the clean samples.
 The proofs above cover every legal stream. The Python run is independent
 of Rust generation and guest execution.
+
+The [generator](../synthesis/extend.py) wraps a 41- or 42-bit payload.
+The [Rust tests](../synthesis/extended_test.rs) check both encodings
+against independently computed parity masks, exercise each single and
+double error on 256 payload samples per format, reject nonzero padding
+and show a three-bit alias. The [CI record](https://github.com/freecomputation/arbiter-synthesis/actions/runs/53201564499)
+includes regeneration and freestanding compilation.
 
 The distance, sphere-packing and extended parity arguments use classical
 coding theory. See R. W. Hamming, [Error Detecting and Error Correcting

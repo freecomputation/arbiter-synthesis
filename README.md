@@ -18,7 +18,36 @@ failure model, given an ordered input stream and trusted device reports.
 The conclusion applies to this contract. It says nothing about the full
 set of services a general-purpose operating system provides.
 
-[Latest paper (PDF)](paper/retention.pdf) · [All papers](paper/) · [Retirement trace](results/ownership.txt) · [Reproduction](results/verification.md)
+[The Mathematics of Computational Continuity (PDF)](https://freecomputation.org/papers/continuity.pdf) · [Retention paper (PDF)](paper/retention.pdf) · [All papers](paper/) · [Retirement trace](results/ownership.txt) · [Reproduction](results/verification.md)
+
+## How much space does fault tolerance cost?
+
+The same six-byte frame can provide two different guarantees.
+The difference is what the receiving kernel already knows. The figures
+below are **exact minimum frame lengths in bits** for the two-task
+Theseus ready report. Both proofs include matching constructions.
+
+| Context | Clean | Detect one flip | Correct one flip | Correct one and reject two |
+| --- | ---: | ---: | ---: | ---: |
+| [No history or starting order](docs/protected.md) | 42 | 43 | 48 | 49 |
+| [Trusted start and strict alternation](docs/phase.md) | 41 | 42 | 47 | 48 |
+
+The first decoder must distinguish all 779 reachable generation-cursor
+pairs, each with a full 32-bit stream. The second can infer the parity
+of the generation and select one of two smaller tables. If it is given
+the wrong start, an intact frame can yield a valid but wrong answer.
+
+[Live handoffs in Theseus](https://github.com/freecomputation/theseus/blob/main/phase.md) ·
+[Generated codecs](synthesis/generated/) ·
+[Error counts](results/protected.txt) · [Phase checks](results/phase.txt) ·
+[Reproduction run](https://github.com/freecomputation/arbiter-synthesis/actions/runs/53201564499)
+
+```sh
+python3 research/protected.py | cmp results/protected.txt -
+python3 research/phase.py | cmp results/phase.txt -
+sh synthesis/check-protected.sh
+sh synthesis/check-extended.sh
+```
 
 ## What must survive a handoff?
 
