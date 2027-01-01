@@ -1,0 +1,32 @@
+name: Independence and distinguishing tests
+on:
+  push:
+    branches: [independence-check, main]
+    paths:
+      - 'research/independence.rs'
+      - 'research/check-independence.sh'
+      - 'docs/independence.md'
+      - 'results/independence.*'
+      - '.github/workflows/independence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check the independence theorem
+        run: |
+          rustc --version
+          rustfmt --edition 2021 research/independence.rs
+          echo "formatted start"
+          sed 's/^/source|/' research/independence.rs
+          echo "formatted end"
+          rustc --edition=2021 -D warnings -C overflow-checks=yes -O research/independence.rs -o "$RUNNER_TEMP/check"
+          echo "results start"
+          "$RUNNER_TEMP/check"
+          echo "results end"
