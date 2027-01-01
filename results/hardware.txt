@@ -1,0 +1,4 @@
+profiles 20736 registered 19636
+lookup vectors verified 5308416
+native workers 4 commits 16384 grants [4096, 4096, 4096, 4096]
+stale proposals rejected, serial replay matched
