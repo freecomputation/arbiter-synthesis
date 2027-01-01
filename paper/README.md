@@ -1,25 +1,40 @@
-# Minimum State for Arbitration and Outstanding Ownership Under Changing Admission
+# Research papers on arbitration
 
-**Free Computation** · Research preprint · 31 December 2026
+**Free Computation** · Research preprints · 31 December 2026
+
+## 2. When Does a Spent Client Still Matter?
+
+*Exact State Counts and Separation Depths in Cyclic Arbitration*
+
+[Read the paper](cyclic-arbitration.pdf) · [LaTeX source](cyclic-arbitration.tex) · [Theorems](../docs/milestone-8.md) · [Counting argument](../docs/ring-counting.md)
+
+For a ring of any size, this paper identifies precisely when an exhausted
+client's admission can still influence the winner. It derives a recurrence
+for exact minimum states, sharp distinguishing lengths and a second bound
+for overlapping holdings. It also treats the cost of rejecting arbitrarily
+old tickets. [Reproduction guide](../results/milestone-8.md) · [Lean proofs and limits](../proofs/)
+
+## 1. Minimum State for Arbitration and Outstanding Ownership Under Changing Admission
 
 [Read the paper](minimum-state.pdf) · [LaTeX source](minimum-state.tex) · [Proof in Markdown](../docs/minimum-state.md) · [Research record](../research/README.md)
 
 Theorems 1–3 characterize exactly which histories a deterministic
 two-client controller must distinguish. Theorem 4 treats fair scheduling
 when grants end within a round. The final section identifies earlier work
-and the limits of the conclusions. This preprint has not been independently
-peer reviewed. No priority claim is made.
+and the limits of the conclusions. Both papers are preprints without
+independent peer review. No priority claim is made.
 
 ## Reproduce
 
-The paper links to the [code and data snapshot](https://github.com/freecomputation/arbiter-synthesis/tree/b0982b16a415ab9107a77906084ddff019999e06).
+The papers link to the [first snapshot](https://github.com/freecomputation/arbiter-synthesis/tree/b0982b16a415ab9107a77906084ddff019999e06)
+and [second snapshot](https://github.com/freecomputation/arbiter-synthesis/tree/20818e772a9c865a2a4d0453fccd9d310a0786b7).
 From the repository root, run `sh research/replay.sh` for a complete host
 replay. The [verification guide](../results/verification.md) covers tools
 and hardware evidence.
 
 Use pdfLaTeX with Palatino, Latin Modern and the packages listed in
 [the preamble](minimum-state.tex). No bibliography processor, shell
-escape or network access is needed. The PDF was built on Linux with
+escape or network access is needed. Both PDFs were built on Linux with
 pdfTeX 1.40.26, LaTeX2e 2024-11-01 patch level 2. Font and package versions
 can change the byte representation of a rebuild.
 
@@ -27,16 +42,23 @@ can change the byte representation of a rebuild.
 set -eu
 export TZ=UTC SOURCE_DATE_EPOCH=1798718400 FORCE_SOURCE_DATE=1
 out=$(mktemp -d)
-cp paper/minimum-state.tex "$out/"
-for pass in 1 2
+for study in minimum-state cyclic-arbitration
 do
-    (cd "$out" && pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error minimum-state.tex)
+    cp "paper/$study.tex" "$out/"
+    for pass in 1 2
+    do
+        (cd "$out" && pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error "$study.tex")
+    done
+    cmp "paper/$study.pdf" "$out/$study.pdf"
 done
-cmp paper/minimum-state.pdf "$out/minimum-state.pdf"
 sha256sum -c paper/SHA256SUMS
 ```
 
-## Suggested citation
+## Suggested citations
+
+Free Computation. *When Does a Spent Client Still Matter? Exact State Counts
+and Separation Depths in Cyclic Arbitration*. Research preprint, 31 December
+2026. [Paper 2](https://github.com/freecomputation/arbiter-synthesis/blob/main/paper/cyclic-arbitration.pdf).
 
 Free Computation. *Minimum State for Arbitration and Outstanding Ownership
 Under Changing Admission*. Research preprint, 31 December 2026.
