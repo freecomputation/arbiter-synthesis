@@ -1,0 +1,7 @@
+classes=3345779523584 required_joint_bits=49 required_frame_bits=48
+rank_zero_even_le=000000000000 rank_zero_odd_le=008000800080
+three_frame_flips=16,32,48 false_correction=side wrong_triple=(1,1,0)
+two_frame_flips=16,32 plus_side=1 false_correction=overall wrong_triple=(1,1,0)
+clean=779 frame_singles_corrected=37392 side_only_corrected=779
+frame_doubles_rejected=878712 side_plus_frame_rejected=37392
+joint_singles_corrected=38171 joint_doubles_rejected=916104
