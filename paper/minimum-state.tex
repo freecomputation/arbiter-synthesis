@@ -1,0 +1,557 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.03in,top=1.00in,bottom=1.00in,headheight=15pt,headsep=17pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs,fancyhdr,xcolor,enumitem,titlesec}
+\renewcommand{\ttdefault}{lmtt}
+\renewcommand{\sfdefault}{lmss}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142E39}
+\definecolor{accent}{HTML}{08615E}
+\definecolor{subtle}{HTML}{48595F}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+pdftitle={Minimum State for Arbitration and Outstanding Ownership Under Changing Admission},
+pdfauthor={Free Computation},pdfsubject={State complexity of deterministic resource arbitration},
+pdfkeywords={Mealy machines, admission, arbitration, observability, fault recovery}}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\input{glyphtounicode}
+\pdfgentounicode=1
+\newcommand{\brand}{\textsf{\bfseries FREE COMPUTATION}}
+\newcommand{\repo}{https://github.com/freecomputation/arbiter-synthesis}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\tagline}[1]{{\sffamily\small\color{accent}\bfseries #1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{subtle}\sffamily\small Minimum state for arbitration and outstanding ownership}
+\fancyhead[R]{\color{subtle}\sffamily\small Research preprint}
+\fancyfoot[L]{\color{subtle}\footnotesize\brand}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{7pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\term}[1]{\textsf{\bfseries #1}}
+\newcommand{\head}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\linebreakpage}{\clearpage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.8pt plus 0.6pt minus .5pt}
+\setlist{leftmargin=1.55em,topsep=2pt,itemsep=3pt,parsep=0pt}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\arraystretch}{1.15}
+\linespread{1.055}
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+\tagline{RESEARCH PREPRINT}\hfill{\sffamily\small 31 December 2026}\par
+\vspace{3pt}\hrule height .65pt\vspace{14pt}
+{\fontsize{23.5}{26.5}\selectfont\color{ink}\bfseries
+Minimum State for Arbitration and\\
+Outstanding Ownership Under\\
+Changing Admission\par}
+\vspace{3pt}
+{\large Free Computation}\par
+\vspace{8pt}
+\begingroup\small
+\head{Abstract}How much of a resource controller's history must survive a change of admission?
+We solve this question for two clients sharing one exclusive device, with
+independent finite issue budgets and an operation that may outlive its owner's admission.
+We characterize exactly which reachable configurations have identical future responses
+under two tie policies, three failure rules and two observation interfaces.
+With rotating priority, a common budget \(m\) and failure reports accepted for admitted
+clients or holders, the minimum is \(48m^2+28m+15\) states.
+All \(10m-6\) redundant configurations record a turn that can never be used again.
+Restricting failure reports to holders makes a spent healthy client's admission invisible
+to an observer of acceptance and grants. Every distinguishable pair has a separating
+input of at most five commands, independently of both budgets.
+A Rust enumeration checks the formulas and class membership on 384 finite protocols.
+\par\endgroup
+\section{A decision after retirement}
+Suppose A and B request the same device. B wins. The controller withdraws B's
+admission while A waits. With only one eligible client, the tie-breaking table can
+retire. The next dispatch still depends on what happened to B's operation.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Last event & Admitted and waiting & Holder & Next dispatch\\
+\midrule
+Reaffirm A's admission & A & B & Wait\\
+Complete B's first ticket & A & None & Issue A's first ticket\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The histories have equal lengths and equal issue counters. The response distinguishes
+them even when the controller returns no ticket numbers. A device busy flag could
+supply the missing fact. Our question concerns the total information available at
+the decision boundary, wherever it is stored.
+
+We first fix the responses and minimize their deterministic implementation.
+Section~\ref{sec:online} treats the different problem of choosing a fair policy for
+instantaneous grants. Section~\ref{sec:checks} connects both analyses to the
+\href{\repo}{public Rust implementation}.
+\linebreakpage
+
+\section{The command and response model}\label{sec:model}
+Fix positive integers \(p,q\), the lifetime budgets of A and B.
+An issue increments the winning client's counter and returns its new value as
+the serial. Counters start at zero, never wrap and survive revocation and recovery.
+A client is healthy and excluded, healthy and admitted, or failed and excluded.
+It has at most one waiting or outstanding request. Only an admitted client can
+wait. Only one operation can occupy the device. Initially both clients are
+excluded and healthy, with no work and B preferred.
+
+Each event is serialized. A rejection preserves the full configuration. A
+successful command returns acceptance, together with a grant if one was issued.
+The following rules define all responses, including errors.
+
+\begin{enumerate}
+\item \term{Configure} takes any client subset. Including a failed client rejects
+as outside the domain. Otherwise replace admission, cancel excluded waiters
+and keep all outstanding work. A change of admission resets preference to B.
+Reasserting the same set preserves preference.
+\item \term{Submit} takes any subset. Reject an empty set or a set containing
+an unadmitted client as outside the domain. Then reject any queued or holding
+member as busy, then any spent member at its issue limit. Apply these tests
+in order to the entire mask. On success enqueue all members atomically.
+\item \term{Dispatch} returns no grant while busy or without waiters.
+Otherwise issue to the sole waiter or to the preferred client in a tie.
+Only an issued tie toggles preference under \emph{rotation}. Under
+\emph{fixed priority} B always wins ties.
+\item \term{Complete} requires the exact outstanding client and serial.
+A match releases the device even after revocation or failure. Otherwise reject
+as stale. Completion preserves failed status.
+\item \term{Fail} in the \emph{standard} model requires a healthy client that
+is admitted or holding. The \emph{holder-only} rule requires a healthy holder.
+Otherwise reject as outside the domain. Success removes admission, cancels any
+waiting request and marks the client failed. Its operation can remain live.
+\item \term{Fence} requires failed status, then an exact match to the client's
+counter. The errors are respectively no failure and stale fence. A match certifies
+quiescence, clears any holding and leaves the client healthy and excluded.
+\end{enumerate}
+
+The \emph{base} model omits Fail and Fence. Each serial argument for budget
+\(x\) ranges over \(0,\ldots,x+1\), including a high invalid probe. A fence through
+zero can be valid. The standard rule permits failure before the first issue.
+
+\head{Observations}The compact interface reveals acceptance or rejection and
+the grantee, if any. The detailed interface also gives the serial on issue and
+the error type on rejection. Both permit all input words, including guesses
+of hidden serials. Diagnostics, elapsed time and internal state are unavailable.
+A trusted source supplies truthful fence confirmations in a physical implementation.
+The command model tests the controller's response to the supplied event.
+\linebreakpage
+\section{Which facts survive?}
+For a fixed protocol and interface let \(r(s,w)\) be the sequence of responses
+starting at configuration \(s\) on the finite input word \(w\). Define
+\[
+s\sim t \quad\Longleftrightarrow\quad
+r(s,w)=r(t,w)\quad\text{for every finite }w .
+\]
+The number of reachable classes is the exact minimum for a deterministic
+implementation \cite{kalman,howar}. Indeed, two histories reaching one internal
+state give equal responses to every continuation. Conversely, one may store a
+class, emit the common first response and follow the input to the successor
+class. Any disagreement about that successor would extend to a distinguishing
+word. This argument uses only reachable states and needs no connectivity
+assumption.
+
+\begin{theorem}[Exact equivalence]\label{thm:key}
+Record each client's access status, work status and issue count, together with
+the preferred client. Normalize the record by these two operations.
+\begin{enumerate}
+\item Set preference to B if either client is spent.
+\item In the compact base and compact holder-only models, mark each healthy
+spent client excluded, preserving any holding.
+\end{enumerate}
+Two reachable configurations are equivalent exactly when their normalized
+records agree.
+\end{theorem}
+
+\begin{proof}
+Spent clients can never queue again. Thus no further tie can use the erased
+preference. A submission containing a spent client always fails. When its
+admission is erased, the error may change but the compact reply cannot.
+A holder-only report tests health and ownership independently of admission.
+All other inputs agree on acceptance, output and retained fields. In particular,
+a configuration change may reset a different turn only when the turn already
+has no effect. Induction on input length proves sufficiency.
+
+For necessity, take the first difference in the following list. Each test starts
+from the original pair. A command directed at a single client uses its singleton mask.
+
+\smallskip
+\head{Holding or failure}Complete a live ticket valid on just one side.
+Likewise, a fence at the count of a failed client reveals a difference in failed
+status or failed count. Henceforth both holdings and all failed records agree.
+
+\head{Queue}Choose a client waiting on one side only. If the device is free,
+admit just that client and dispatch. If occupied, complete the common holder
+and dispatch. In this case the other client is the only possible waiter.
+Either way exactly one side issues.
+
+\head{Healthy nonholder count}In the standard model configure just the client,
+report it failed and fence at one count. Otherwise admit it alone and submit if
+idle. Exhaustion on one side separates the submissions. With budget on both
+sides, complete any common holding and dispatch. Detailed tickets differ.
+A compact observer completes one of those tickets to expose the difference.
+\linebreakpage
+\head{Admission}The differing client is healthy and cannot be queued.
+Complete its holding if necessary. Under the standard rule a failure report
+now tests admission. Elsewhere submit the client. With budget, admission
+decides success. Without budget, detailed errors separate an excluded client
+from an admitted one at its limit. The compact base and holder-only keys
+already erase this difference.
+
+\head{Preference}An A preference requires both clients admitted. Equal
+remaining fields and an unerased turn imply both have budget in both
+histories. Complete any holder, submit all missing waiters together if
+necessary and dispatch. Different clients win.
+\end{proof}
+
+\section{How long can a difference stay hidden?}
+Define \(d\) as the maximum, over inequivalent reachable pairs, of the
+length of their shortest separating input. The tester may choose a different
+word for each pair. This is a worst-case pairwise bound.
+
+\begin{theorem}[Sharp depth]\label{thm:depth}
+Both priority policies give the following exact values.
+\begin{center}\normalfont
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Budgets and failure rule & Compact & Detailed\\
+\midrule
+\(p=q=1\), any rule & 2 & 2\\
+\(\max(p,q)>1\), standard & 3 & 3\\
+\(\max(p,q)>1\), base or holder-only & 5 & 4\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\end{theorem}
+\begin{proof}
+Count commands in the probes of Theorem~\ref{thm:key}. When both budgets
+are one, no preference survives a tie. With queues and holdings equal,
+unequal healthy nonholder counts must be zero and one. Neither side can be
+queued, so configuration and submission suffice. All other probes then need
+at most two commands.
+
+For the lower bounds, choose client \(i\) with the larger budget. Leave the
+other client admitted and holding serial one. In both histories \(i\) is
+healthy, excluded and idle, with count zero in one history and one in the
+other. Solo issues and completions realize both. No one command separates
+the pair. When both budgets are one, admitting \(i\) and submitting it works.
+
+Otherwise both counts have budget. Under the standard rule the shortest
+failure probe needs admission, a failure report and a fence through zero.
+Before the fence, the failure response is independent of the count.
+In the base and holder-only protocols no count-dependent response is possible
+before issuing to \(i\). This requires four distinct commands, in some
+permitted order, to admit \(i\), submit it, complete the other holding and
+dispatch. A holder-only report cannot succeed for \(i\) any sooner.
+The fourth reply reveals the serial only in detailed mode. Completing serial
+one takes a fifth command and separates the compact replies.
+\end{proof}
+
+\head{Example}Suppose A has budget two and B has its first ticket.
+For A counts zero and one, respectively, the five commands
+Configure A, Submit A, Complete B1, Dispatch, Complete A1 produce identical
+compact replies through dispatch. The last command succeeds only in the
+first history. With standard reports, Configure A, Fail A, Fence A0 suffices.
+\linebreakpage
+\section{Counting the reachable records}\label{sec:count}
+Let \(N_x\) and \(H_x\) count local nonholder and holder records for a
+client with budget \(x\). First consider B preference, including states where
+the tie table is absent. Put
+\[
+D=N_pN_q+H_pN_q+N_pH_q .
+\]
+These summands correspond to a free device, A holding and B holding.
+Define \(C\) by the same expression after subtracting one from each of
+\(N_x,H_x\) in base and holder-only modes. Under standard reports \(C=D\).
+
+\begin{center}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
+\toprule
+Mode & \(N_x\) & \(H_x\) & Possible failed counts when idle\\
+\midrule
+Base & \(3x+2\) & \(2x\) & No failed status\\
+Standard & \(4x+3\) & \(3x\) & \(0,\ldots,x\)\\
+Holder-only & \(4x+2\) & \(3x\) & \(1,\ldots,x\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+An idle healthy client has two admission choices at each count. A waiter
+has \(x\) counts below its limit. A holder has a positive count. The correction
+for \(C\) merges the healthy admission choices at exhaustion, including when
+holding. All combinations in \(D\) are reachable. Use solo grants to build
+counts. To leave a failed nonholder, fail it while holding its last grant and
+complete it, or fail it at zero under the standard rule. Arrange the final
+holder last, report its failure if required, then configure admission and
+enqueue the desired waiters. This construction uses no ties.
+
+\subsection*{The extra configurations with A preferred}
+With rotation, consider the last tie won by B that set the current preference.
+Both clients have stayed admitted since, so neither could fail. B has a positive
+count. A must still be queued if its count is zero or if B holds serial one.
+In the latter case B still occupies the device from the tie.
+
+Conversely, if A ends queued, build the two counts up to B's last issue and
+let B win the tie. Retain or complete B and requeue B if needed.
+If A ends idle or holding, reserve one A issue, the B tie and, when B must
+end holding, one additional B issue. The last case has B count at least two.
+Build the earlier counts by solo grants. Let B win the tie, complete B,
+dispatch A alone and finish the desired holdings and queues without another tie.
+
+A has \(2p\) nonholder choices and B has \(2q-1\). Each has as many holder
+choices as its budget. Subtract the \(p\) forbidden idle A records when B holds
+serial one. Thus rotation adds
+\[
+R=(2p+p)(2q-1)+2pq-p=8pq-4p
+\]
+reachable configurations. Fixed B priority adds none.
+\linebreakpage
+\subsection*{When the next tie remains possible}
+By Theorem~\ref{thm:key}, an extra A-preferred configuration contributes a
+class exactly when both counts are strictly below budget. Each erased turn
+has a B-preferred counterpart by the solo construction. Now A and B have
+\(2p-1\) and \(2q-2\) nonholder choices, and \(p-1\) and \(q-1\) holder
+choices, respectively. The exception for B holding its first grant removes
+\(p-1\) idle A records only if that holding is below budget. Rotation thus adds
+\[
+L =
+\begin{cases}
+0 & q=1,\\
+(3p-2)(2q-2)+(2p-1)(q-1)-(p-1) & q>1.
+\end{cases}
+\]
+
+\begin{theorem}[State counts]\label{thm:counts}
+The reachable count and the two minimum state counts are as follows.
+\begin{center}\normalfont
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Priority & Reachable & Compact & Detailed\\
+\midrule
+Fixed B & \(D\) & \(C\) & \(D\)\\
+Rotating from B & \(D+R\) & \(C+L\) & \(D+L\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\end{theorem}
+\begin{proof}
+The two priority cases exhaust the reachable configurations. The constructions
+above realize all listed records. Theorem~\ref{thm:key} identifies the precise
+merges within and across the two cases, so their surviving counts add.
+\end{proof}
+
+\head{A consequence of asymmetry}When \(q=1\), a first tie spends B's
+entire budget. Fixed and rotating priority then give identical responses on
+every word. If instead \(p=1<q\), rotation adds \(3(q-1)\) distinguishable
+states. Thus the choice of initial winner can change the minimum even with
+the same unordered pair of budgets.
+
+\head{The cost of detailed replies}The gap is \(D-C\). In the base model
+it is \(8(p+q)+5\), and under holder-only reports it is \(11(p+q)+5\).
+It vanishes for standard reports. The latter rule permits an observer to
+test admission even after the last operation ends. Adding failure events
+alone does not imply equal minima.
+
+\head{Equal budgets and rotation}For \(p=q=m\), substitution gives
+\(R-L=10m-6\). In the two modes implemented by the production sweep,
+the exact formulas are
+\begin{center}\small
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Mode & Reachable & Compact & Detailed\\
+\midrule
+Base & \(29m^2+16m+4\) & \(29m^2-10m+5\) & \(29m^2+6m+10\)\\
+Standard & \(48m^2+38m+9\) & \(48m^2+28m+15\) & \(48m^2+28m+15\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+At \(m=2\), standard reports give \(D=253\), \(R=24\), \(L=10\).
+Exactly 14 of 277 configurations lose their distinct turn, leaving 263 classes.
+\linebreakpage
+
+\section{A separate bound for instantaneous grants}\label{sec:online}
+An implementation can also choose its scheduling policy. Here a grant
+finishes within its round. Take a finite nonempty client set \(U\) and a
+downward-closed family \(\mathcal F\) of feasible grants containing each
+singleton. Any subset of \(U\) may request in each round. A deterministic
+finite controller sees that subset and returns a feasible, inclusion-maximal
+subset of the requests. It has no external history or free clock phase.
+From any reachable history, a client that keeps requesting must eventually
+win, and hence win infinitely often if it never stops requesting.
+
+\begin{theorem}[Online service]
+Let \(k\) be the least number of members of \(\mathcal F\) covering \(U\).
+The minimum state count and the smallest uniform service bound in rounds
+both equal \(k\). They are attained together while preserving state on every
+round that grants the entire request set.
+\end{theorem}
+\begin{proof}
+Under full demand forever, the eventual cycle must serve everyone. Each
+state on that cycle produces a single grant. The cycle therefore needs at
+least \(k\) states. Similarly every full-demand window promised to serve
+all clients must contain at least \(k\) rounds.
+
+Take a minimum cover in cyclic order. Reserve the current group's requesters
+and greedily extend the grant in fixed order. Downward closure makes the
+starting grant feasible and ensures maximality at termination. Advance the
+phase exactly when someone is denied. A continuously requesting client that
+loses forces an advance. Within \(k\) rounds it reaches a reserved turn or
+has already won. A compatible nonempty catalog uses one implicit state.
+\end{proof}
+
+\subsection*{Independent blocks and idle rounds}
+Assume feasibility factors over disjoint nonempty blocks and all products
+of local inputs are possible. Write \(k_j\) for the local cover numbers and
+\(K=\max_j k_j\). A centralized controller needs \(K\) states. Projection gives
+the lower bound and combining padded local covers position by position gives
+the upper bound.
+
+If each block observes only local requests and keeps its state on empty input,
+the minimum number of reachable joint states is \(\prod_j k_j\).
+Each full-demand local cycle produces at least \(k_j\) distinct grants. Choose
+one state producing each such grant. Drive the blocks one at a time to any
+tuple of chosen states while all others stay idle. Joint full demand then
+distinguishes those tuples. Independent cover controllers attain the product.
+
+With synchronized rounds, common initialization and permission to advance
+on idle input, \(K\) joint states suffice for a common \(K\)-round guarantee.
+Pad local covers to \(K\) with empty groups, extend grants greedily and
+advance each phase on every round. Only the \(K\) aligned tuples occur.
+This trades away idle retention and may relax a smaller block's local bound.
+
+For example, two independent pairs of clients each share a private device.
+Each pair needs two turns. Retaining the priority of an idle pair lets the
+other pair advance alone, so all four combinations matter. Advancing both
+on every tick leaves just two combinations and still serves a persistent
+request within two rounds.
+\linebreakpage
+\section{Reproducible computational checks}\label{sec:checks}
+The Rust implementation and data are available in
+\href{\repo/tree/b0982b16a415ab9107a77906084ddff019999e06}{\texttt{freecomputation/arbiter-synthesis} at \texttt{b0982b1}}.
+The sweep is a finite check of proofs for arbitrary positive budgets.
+All state totals below count configurations separately in each graph.
+
+\head{Production protocol}For catalog 13, \texttt{arbiter\_audit} replays a
+witness prefix through the public ownership API from the initial state.
+It tries every command at every reached configuration. The admission mask
+determines the scheduling table for this fixed catalog. Admission, queue,
+holding and failure masks, preference and the two counters therefore suffice
+as a search key. The alphabet has \(13+p+q\) commands in the base case
+and \(19+2(p+q)\) with failure reports. Rejected commands are self-loops.
+
+\head{Independent implementation}The program \texttt{audit\_reference}
+uses per-client access and work records and copies a configuration to run
+each command. With the same event order, both searches number states at
+first discovery in breadth-first order. For rotating priority, equal budgets
+1 through 8 and base or standard reports, all 661,340 labeled transitions
+over 17,756 reachable configurations agree, including the exact response
+and successor identifier. Equality here covers the full graphs.
+
+\head{Class comparison}Start all states in one block \(P_0\). On a pass,
+a state's signature lists each command's observed reply and the successor's
+old block. Equal signatures define \(P_{j+1}\). Induction identifies \(P_j\)
+with agreement on all words of length at most \(j\). Equality on successive
+passes is permanent. The last strict split gives the depth of Theorem~\ref{thm:depth}.
+The production checker groups whole rows. The reference splits blocks one
+column at a time with frozen successor labels. Tests check maps from normalized
+records to final classes and back, detecting both excess and missing merges.
+
+\begin{center}\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+\(p,q\) & Mode with rotation & Reachable & Compact & Detailed & Depths\\
+\midrule
+\(1,1\) & Standard & 95 & 91 & 91 & 2 / 2\\
+\(2,2\) & Base & 152 & 101 & 138 & 5 / 4\\
+\(2,2\) & Holder-only & 244 & 181 & 230 & 5 / 4\\
+\(2,2\) & Standard & 277 & 263 & 263 & 3 / 3\\
+\(8,8\) & Standard & 3,385 & 3,311 & 3,311 & 3 / 3\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\head{Extended sweep}The reference alone supports all \(8^2\cdot2\cdot3=384\)
+protocols in the grid, including the 16 above. The 343,456 reachable
+configurations and 12,889,120 transitions give 768 partitions. Each agrees
+with the predicted equivalence, count and depth. A separate synchronous
+census covers 20,736 four-client profiles, 19,636 requiring mediation.
+
+\head{Replay}With Rust 1.85.1 and Cargo, run the following at the repository
+root to check both implementations and Theorems 1--3 over the grid offline.
+\begin{center}\small
+\verb|cargo test --offline --locked --release --test audit --bin audit_reference|
+\end{center}
+\linebreakpage
+
+\section{Prior work and scope}
+\head{Minimization}Future-response equivalence is classical. Kalman
+constructs state from input histories \cite{kalman}. Howar gives a Mealy
+characterization and canonical construction \cite{howar}. Resetting dead
+variables in concurrent specifications also has a substantial history
+\cite{garavel}. Here we give an explicit record for the surviving information,
+show that each retained distinction has a short witness and count all
+reachable records for the stated commands.
+
+\head{Scheduling}The covering parameter is the chromatic number of an
+independence system \cite{zhou}. Downward closure permits deletion of
+duplicate memberships. For unweighted matching schedules, the optimal
+period is the edge chromatic number \cite{gasieniec}. Perpetual scheduling
+also treats general set systems \cite{mendoza}. Section~\ref{sec:online}
+specifies when arbitrary arrivals, maximal grants and idle retention yield
+a matching online state bound.
+
+\head{Resource control}Temporal specifications have been used to synthesize
+bus arbiters \cite{bloem}. Real systems must also handle operations that
+survive a change in access rights. NFSv4.1 discusses fencing for I/O that
+crosses lease expiry \cite{nfs}. Here a fence is a trusted input. The model
+does not implement a device-level procedure for establishing quiescence.
+
+\head{Limits}The original two-issue standard controller was simulated,
+synthesized and routed for an iCE40 target. Its 263 states need nine binary
+state bits in a fixed-width encoding, as do 277 states. Fewer classes can
+shorten a transition table without saving a state bit. Physical board behavior,
+timing guarantees, arbitrary client counts and the necessity of an operating
+system remain outside the result. The contribution claimed here is the
+protocol-specific classification. Historical priority remains open.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{kalman} R. E. Kalman.
+\href{https://ntrs.nasa.gov/citations/19700032148}{\emph{Lectures on Controllability and Observability}}.
+C.I.M.E., 1968, \S3, definitions 3.14--3.15. NASA record 19700032148.
+\bibitem{howar} F. M. Howar.
+\doi{10.17877/DE290R-4817}{\emph{Active Learning of Interface Programs}}.
+Doctoral thesis, TU Dortmund, 2012, \S2.1, Theorem 1.
+\bibitem{garavel} H. Garavel and W. Serwe.
+\doi{10.1016/j.tcs.2005.09.064}{State space reduction for process algebra specifications}.
+\emph{Theoretical Computer Science} 351, 131--145, 2006.
+\bibitem{zhou} S. Zhou.
+\doi{10.1016/j.disopt.2008.10.001}{Minimum partition of an independence system into independent sets}.
+\emph{Discrete Optimization} 6, 125--133, 2009.
+\bibitem{gasieniec} L. G\k{a}sieniec, B. Smith and S. Wild.
+\doi{10.4230/LIPIcs.FUN.2024.15}{Polyamorous scheduling}.
+\emph{FUN 2024}, LIPIcs 291, article 15, Proposition 13.
+\bibitem{mendoza} M. Mendoza-Cadena, A. Merino, M. A. Nielsen and K. Schewior.
+\href{https://arxiv.org/abs/2602.11826v2}{Combinatorial perpetual scheduling:
+Existence and computation of low-height schedules}.
+arXiv:2602.11826v2, 2026.
+\bibitem{bloem} R. Bloem, S. Galler, B. Jobstmann, N. Piterman, A. Pnueli and M. Weiglhofer.
+\doi{10.1109/DATE.2007.364456}{Automatic hardware synthesis from specifications:
+A case study}. \emph{DATE}, 2007.
+\bibitem{nfs} D. Noveck, ed., and C. Lever.
+\href{https://www.rfc-editor.org/rfc/rfc8881.html#section-13.11}{Network File System
+(NFS) version 4 minor version 1 protocol}. RFC 8881, 2020, \S\S12.7 and 13.11.
+\end{thebibliography}
+\endgroup
+\end{document}
