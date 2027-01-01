@@ -52,6 +52,28 @@ This example supplies the three-bit transition module for the
 The host test observes the sector index. It does not exercise physical
 I/O, validate payload durability or test an in-flight command.
 
+### Execution in Theseus
+
+[Guest and observer](https://github.com/freecomputation/theseus/tree/9bd3fa35c1a7423e97122f855fc6cd0622c76f44/exchange) ·
+[Recorded boots](https://github.com/freecomputation/theseus/blob/9bd3fa35c1a7423e97122f855fc6cd0622c76f44/exchange/results.txt) ·
+[Reproduction](https://github.com/freecomputation/theseus/actions/runs/53109983381)
+
+The QEMU experiment compares its copy of the generated module with
+[the compiler output at the tested revision](https://github.com/freecomputation/arbiter-synthesis/blob/922fcc9e6aba404992cbdfddb3b26524c4f93ea7/synthesis/generated/rotor.rs).
+Both kernel builds reconstruct a representative with the previous
+command bit cleared. The same 101 requests ran under two fixed owners
+and four alternating configurations. Every committed report and disk
+image matched, although the two drivers issued different numbers of
+commands. Replacing the first retained cursor with a different valid
+cursor and recomputing the check word changed all 100 subsequent
+reports. Both computations still ended with the same arithmetic sum.
+
+The generated three bits concern the cursor alone. Including the stream
+word and generation gives 42 meaningful bits in a 16-byte compact frame.
+The [capacity proof](https://github.com/freecomputation/theseus/blob/9bd3fa35c1a7423e97122f855fc6cd0622c76f44/equivalence/Private.lean)
+assumes a report before the receiver consults any other history. The
+guest carries this state across completed I/O boundaries.
+
 ## Delayed read
 
 [Table](../synthesis/delayed.mealy) · [Certificate](../synthesis/generated/delayed.txt) · [Rust module](../synthesis/generated/delayed.rs)

@@ -33,6 +33,13 @@ example needs three bits. In the archived two-client arbiter, exposing
 detailed replies instead of compact ones increases the minimum from
 seven bits to eight under the same commands and transitions.
 
+Two [Theseus kernels](https://github.com/freecomputation/theseus/tree/main/exchange)
+run the [generated disk codec](synthesis/generated/rotor.rs). Four
+QEMU runs of 100 replacements each matched two uninterrupted runs
+on all 101 reports and every disk image. The
+[research record](https://github.com/freecomputation/theseus/blob/main/exchange/record.md)
+distinguishes the three-bit device code from the complete transfer.
+
 [Contract and proof](docs/synthesis.md) · [Experiments](results/synthesis.md) · [Generated modules](synthesis/generated/)
 
 ```sh
