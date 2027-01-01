@@ -41,6 +41,9 @@ without building the graph. [Lean 4](proofs/) checks selected arguments,
 including the impossibility of finite state for unbounded exact stale-ticket
 rejection. The [verification record](results/milestone-8.md) covers 63
 single-device graphs and 20 experiments with resource constraints.
+The [literature review](research/cyclic-priority.md) compares earlier
+separating bounds and counting methods. A [further corollary](research/contest-distance.md)
+determines when reaching a state or response class requires two contests.
 
 ```sh
 cargo run --offline --locked --release --bin ring_counts -- 2 1 1

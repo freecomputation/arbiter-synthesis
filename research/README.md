@@ -1,6 +1,18 @@
 # Research record
 
-[Paper and source](../paper/) · [General proof](../docs/minimum-state.md) · [Updated prior-art comparison](prior-art.md) · [Complete host replay](replay.sh)
+[Papers and sources](../paper/) · [Complete host replay](replay.sh)
+
+## Cyclic arbitration
+
+The [literature review](cyclic-priority.md) covers the sharp separation
+theorem and the counting recurrence for arbitrary rings. It includes
+a [search log](cyclic-searches.md) and [OEIS comparison](cyclic-oeis.sh).
+The [two-contest corollary](contest-distance.md) has its own proof,
+[Rust check](contest-distance.rs) and [results](contest-distance.csv).
+
+## Two-client arbitration
+
+[General proof](../docs/minimum-state.md) · [Prior-art comparison](prior-art.md)
 
 The two originals in [archive](archive/) are preserved byte for byte from the
 review of [265729b](https://github.com/freecomputation/arbiter-synthesis/tree/265729bd59a080f4d85cf1647f7df39e30990885).

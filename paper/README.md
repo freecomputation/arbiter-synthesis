@@ -14,6 +14,12 @@ for exact minimum states, sharp distinguishing lengths and a second bound
 for overlapping holdings. It also treats the cost of rejecting arbitrarily
 old tickets. [Reproduction guide](../results/milestone-8.md) · [Lean proofs and limits](../proofs/)
 
+The [1 January 2027 literature review](../research/cyclic-priority.md)
+identifies earlier work on MS3, probabilistic machines and expectation
+semirings. A [subsequent corollary](../research/contest-distance.md)
+gives the exact conditions under which two contested grants are necessary.
+The December preprint is unchanged.
+
 ## 1. Minimum State for Arbitration and Outstanding Ownership Under Changing Admission
 
 [Read the paper](minimum-state.pdf) · [LaTeX source](minimum-state.tex) · [Proof in Markdown](../docs/minimum-state.md) · [Research record](../research/README.md)
