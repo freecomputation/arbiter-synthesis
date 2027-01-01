@@ -1,0 +1,7 @@
+earliest 17 positions [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49] phase 0 index 254 flips [47, 49]
+first report [((0, 48), 1), ((1, 48), 1), ((1, 49), 48), ((2, 48), 255), ((2, 49), 921)]
+clean and single decisions 116850
+hot 3 cost by last 3 17 31 4810 4840 4840
+hot 17 cost by last 3 17 31 4840 4810 4840
+hot 31 cost by last 3 17 31 4840 4840 4810
+best fixed 14490 regime aware 14430

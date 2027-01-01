@@ -32,6 +32,8 @@ Theseus ready report. Both proofs include matching constructions.
 | [No history or starting order](docs/protected.md) | 42 | 43 | 48 | 49 |
 | [Trusted start and strict alternation](docs/phase.md) | 41 | 42 | 47 | 48 |
 
+**[Experiments 37 and 38](docs/probes.md)** allow adaptive probes. Clean reports require 48 inspections. Some double errors can be refused at 17. When the fault distribution changes, the most likely faulty coordinate is the one to leave for last. [Reproduction](research/probes.py)
+
 **[Experiment 36](docs/lazy.md) asks when the receiver must read the last bit.**
 For a distance-four frame the last read is necessary exactly when the
 observed prefix is one change from a legal prefix. The proof covers
