@@ -1,6 +1,17 @@
 # Research papers on arbitration
 
-**Free Computation** · Research preprints · 31 December 2026
+**Free Computation** · Research preprints · 1 January 2027
+
+## 3. Memory After Authority Expires
+
+*Sharp bounds on distinguishing histories in deterministic controllers*
+
+[Read the paper](retention.pdf) · [LaTeX source](retention.tex) · [Results and precedents](../docs/retention.md) · [Reproduction](../research/check-retention.sh)
+
+This paper characterizes the information needed to distinguish expired
+permissions and proves a sharp bound for records updated only by deletion.
+It also derives an exact pairwise separation formula for the original
+cyclic protocol. [Formal scope](../proofs/) · [Extremal examples](../research/retention.csv) · [Ring pairs](../research/ring-exposure.csv)
 
 ## 2. When Does a Spent Client Still Matter?
 
@@ -27,7 +38,7 @@ The December preprint is unchanged.
 Theorems 1–3 characterize exactly which histories a deterministic
 two-client controller must distinguish. Theorem 4 treats fair scheduling
 when grants end within a round. The final section identifies earlier work
-and the limits of the conclusions. Both papers are preprints without
+and the limits of the conclusions. All three papers are preprints without
 independent peer review. No priority claim is made.
 
 ## Reproduce
@@ -35,7 +46,8 @@ independent peer review. No priority claim is made.
 The papers link to the [first snapshot](https://github.com/freecomputation/arbiter-synthesis/tree/b0982b16a415ab9107a77906084ddff019999e06)
 and [second snapshot](https://github.com/freecomputation/arbiter-synthesis/tree/20818e772a9c865a2a4d0453fccd9d310a0786b7).
 From the repository root, run `sh research/replay.sh` for a complete host
-replay. The [verification guide](../results/verification.md) covers tools
+replay of the first two studies. Run `sh research/check-retention.sh` for
+the third. The [verification guide](../results/verification.md) covers tools
 and hardware evidence.
 
 Use pdfLaTeX with Palatino, Latin Modern and the packages listed in
@@ -48,8 +60,9 @@ can change the byte representation of a rebuild.
 set -eu
 export TZ=UTC SOURCE_DATE_EPOCH=1798718400 FORCE_SOURCE_DATE=1
 out=$(mktemp -d)
-for study in minimum-state cyclic-arbitration
+for study in minimum-state cyclic-arbitration retention
 do
+    if [ "$study" = retention ]; then export SOURCE_DATE_EPOCH=1798761600; fi
     cp "paper/$study.tex" "$out/"
     for pass in 1 2
     do
@@ -61,6 +74,10 @@ sha256sum -c paper/SHA256SUMS
 ```
 
 ## Suggested citations
+
+Free Computation. *Memory After Authority Expires. Sharp Bounds on
+Distinguishing Histories in Deterministic Controllers*. Research preprint,
+1 January 2027. [Paper 3](https://github.com/freecomputation/arbiter-synthesis/blob/main/paper/retention.pdf).
 
 Free Computation. *When Does a Spent Client Still Matter? Exact State Counts
 and Separation Depths in Cyclic Arbitration*. Research preprint, 31 December

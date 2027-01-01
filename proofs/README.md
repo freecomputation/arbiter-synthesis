@@ -15,11 +15,20 @@ done
 
 | File | What the Lean kernel checks |
 | --- | --- |
+| [Exposure.lean](Exposure.lean) | For any relation on paired states of a deterministic machine, the first departure or reply difference yields an exact criterion for separation, its minimum length and the impossibility of separation. |
+| [Deletion.lean](Deletion.lean) | Distinct paired records of $k$ bits updated by deletion, with $q$ contexts and no repeated triple, occupy at most $q(2k-1)$ positions. |
 | [Order.lean](Order.lean) | The cyclic comparator agrees with modular distance. The winner selector returns a first element. Two pointers agreeing on the entire live set agree on every eligible subset and conversely. |
 | [Turn.lean](Turn.lean) | A default-order list permits a future nondefault contest exactly when it passes the forced-prefix test. Every such list has a plan using only forced heads and a final contest. The plan length arithmetic gives the uniform upper bound given the seven additional commands. |
 | [Serial.lean](Serial.lean) | For arbitrary deterministic machines, current acceptance and stale rejection force an injective state map on the selected live histories. A finite pigeonhole proof gives the finite lower bound and the impossibility of unbounded exact matching with finitely many states. A concrete unbounded machine realizes the matching contract. |
 
 ## Formal boundary
+
+For [Memory After Authority Expires](../paper/retention.pdf), the argument
+connecting a shortest ordinary prefix to the hypotheses of
+`Deletion.deletion_bound` is on paper. So are the construction attaining
+the bound, the information counts, the other update models and the
+specialization to the cyclic protocol. The two Lean files check separate
+lemmas. The Rust experiments use finite instances.
 
 [The full command model and paper proofs](../docs/milestone-8.md) explain
 why these statements apply to arbitration. The projection in `Turn.lean`
@@ -55,6 +64,9 @@ check_result Order Arbiter.Ring.exact_turn
 check_result Turn Arbiter.Turn.detector
 check_result Turn Arbiter.Turn.uniform_bound
 check_result Serial Serial.no_finite_stale_checker
+check_result Exposure Exposure.shortest_iff
+check_result Exposure Exposure.erasable_iff
+check_result Deletion Deletion.deletion_bound
 ```
 
 The order and arithmetic tactics may depend on standard Lean foundations.

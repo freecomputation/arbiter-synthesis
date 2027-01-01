@@ -1,6 +1,14 @@
 # Research record
 
-[Papers and sources](../paper/) · [Complete host replay](replay.sh)
+[Papers and sources](../paper/) · [Arbitration replay](replay.sh) · [Retention checks](check-retention.sh)
+
+## Memory after authority expires
+
+The [generalization](../docs/retention.md) gives sharp bounds and their
+assumptions. The [Rust experiment](retention.rs) reproduces the
+[extremal examples](retention.csv). A [second test](ring-exposure.rs)
+checks the exact ring formulas on [42 graphs](ring-exposure.csv).
+Run `sh research/check-retention.sh` from the repository root.
 
 ## Cyclic arbitration
 

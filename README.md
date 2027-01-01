@@ -18,7 +18,20 @@ failure model, given an ordered input stream and trusted device reports.
 The conclusion applies to this contract. It says nothing about the full
 set of services a general-purpose operating system provides.
 
-[Latest paper (PDF)](paper/cyclic-arbitration.pdf) · [Both papers](paper/) · [Retirement trace](results/ownership.txt) · [Reproduction](results/verification.md)
+[Latest paper (PDF)](paper/retention.pdf) · [All papers](paper/) · [Retirement trace](results/ownership.txt) · [Reproduction](results/verification.md)
+
+## Memory after authority expires
+
+When can a system forget an expired permission? The [general result](docs/retention.md)
+applies to deterministic controllers beyond cyclic arbitration. For a
+record of $k$ bits that ordinary commands can only delete, $q$ shared
+control contexts and local probe cost bounded by $D$, the sharp maximum
+finite separation length is $D+q(2k-1)-1$. A family of controllers
+attains the bound using a single emptiness test.
+
+The [third preprint](paper/retention.pdf) also gives exact distances
+for pairs that differ in spent admission in the original ring. Run
+`sh research/check-retention.sh` for the independent finite checks.
 
 ## When does a spent client still matter?
 

@@ -1,0 +1,465 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.03in,top=1.00in,bottom=1.00in,headheight=15pt,headsep=17pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs,fancyhdr,xcolor,enumitem,titlesec}
+\renewcommand{\ttdefault}{lmtt}
+\renewcommand{\sfdefault}{lmss}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142E39}
+\definecolor{accent}{HTML}{08615E}
+\definecolor{subtle}{HTML}{48595F}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+pdftitle={Memory After Authority Expires},
+pdfauthor={Free Computation},pdfsubject={Sharp bounds on distinguishing histories in deterministic controllers},
+pdfkeywords={Mealy machines, state complexity, partial orders, observational equivalence}}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\input{glyphtounicode}
+\pdfgentounicode=1
+\newcommand{\brand}{\textsf{\bfseries FREE COMPUTATION}}
+\newcommand{\repo}{https://github.com/freecomputation/arbiter-synthesis}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\tagline}[1]{{\sffamily\small\color{accent}\bfseries #1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{subtle}\sffamily\small Memory after authority expires}
+\fancyhead[R]{\color{subtle}\sffamily\small Research preprint 3}
+\fancyfoot[L]{\color{subtle}\footnotesize\brand}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{7pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\term}[1]{\textsf{\bfseries #1}}
+\newcommand{\head}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\linebreakpage}{\clearpage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.8pt plus 0.6pt minus .5pt}
+\setlist{leftmargin=1.55em,topsep=2pt,itemsep=3pt,parsep=0pt}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\arraystretch}{1.15}
+\linespread{1.055}
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+\tagline{RESEARCH PREPRINT 3}\hfill{\sffamily\small 1 January 2027}\par
+\vspace{3pt}\hrule height .65pt\vspace{14pt}
+{\fontsize{23}{26}\selectfont\color{ink}\bfseries Memory After Authority Expires\par}
+{\fontsize{15}{19}\selectfont\color{ink} Sharp bounds on distinguishing histories in deterministic controllers\par}
+\vspace{5pt}{\large Free Computation}\par
+\vspace{6pt}
+\begingroup\small
+\head{Abstract}A right can lose all power to authorize work while its
+former status still affects a later decision. We ask which histories a
+controller must distinguish, and how long the first observable difference
+can be delayed. For a record of $k$ bits updated only by deletion in $q$
+control contexts, the sharp worst case is $D+q(2k-1)-1$ commands, where
+$D$ bounds the local cost of observing a difference through a probe. A
+construction on intervals attains the bound with a single test for
+emptiness. We also give an exact formula for pairs of histories in a
+cyclic arbiter. The general memory criterion is classical. The specific
+bounds depend on what the protocol can do with the record.
+\endgroup
+
+\section{The question}
+Consider a controller that grants one use of a device. The use has finished.
+Two histories agree about every current operation. Only one history still
+lists the spent client in its configuration. Neither can grant that client
+another use. Yet reapplying a configuration might preserve progress in one
+history and reset it in the other. A subsequent command can expose the
+difference. This example asks two separate questions.
+
+\begin{enumerate}
+\item How many distinguishable histories survive exhaustion?
+\item For two distinguishable histories, how long is a shortest experiment?
+\end{enumerate}
+
+An authority is \emph{exhausted} at a history if no continuation can
+exercise that particular grant again. A fresh grant counts as a different
+authority. We assume a deterministic machine with one reply per input
+and a fixed observer. All commands, including unsuccessful ones, count
+as one step. We do not model physical time.
+
+Write $\rho_s(w)$ for the reply word from state $s$ on input word $w$.
+Define $d(s,t)$ as the least $|w|$ with $\rho_s(w)\ne\rho_t(w)$,
+or $\infty$ if there is no such word. A different experiment may be
+chosen for each pair. The observation convention is part of the problem.
+
+\head{Example}If the only command asks to use the exhausted grant, and
+is always rejected, the two histories above can agree forever. If a new
+command reports the old configuration, one step suffices to separate
+them. Exhaustion alone settles neither question.
+
+\head{Scope}The extremal question concerns the shortest test for the
+hardest distinguishable pair. An implementation may run for arbitrarily
+longer before anyone actually performs that test. The bound gives no
+deadline for forgetting the original record.
+
+\clearpage
+\section{What must be retained?}
+Fix a family of reachable histories that agree on the rest of the controller.
+Let $H$ index the possible residual records. For horizon $t$, identify
+$h,h'$ when $d(h,h')>t$. For the unlimited horizon identify exactly those
+pairs whose distance is infinite. Write $N_t$ for the number of resulting
+classes, using $N_\infty$ in the unlimited case.
+
+\begin{theorem}[Conditional memory and realization]
+At a fixed context, $N_t$ codes are necessary and sufficient to predict
+every reply word of length at most $t$. For finite $N_t$, fixed-width
+storage requires $\lceil\log_2 N_t\rceil$ bits. Moreover, on any finite
+$H$, every finite sequence of successively finer partitions starting
+with one block occurs in a deterministic system with exhausted authority.
+\end{theorem}
+
+\begin{proof}
+Two histories assigned the same code must give the same predictions.
+A distinguishing word precludes such a code. Conversely each class
+specifies a unique answer for every allowed word. For stepwise execution
+with a remaining horizon, equal classes have equal first replies and their
+successors agree through one fewer step. The unlimited relation is a
+congruence by the same argument applied to every suffix. The ordinary
+behavioral quotient therefore implements it on the whole machine.
+
+For the realization let $P_0,\ldots,P_L$ be the desired partitions.
+Allow a setup phase to select $h$ and exhaust its authority. Thereafter
+every attempted use fails. For each $i>0$ and block $B\in P_i$ offer
+a command that consumes the record and stores the answer to $h\in B$.
+For $i=1$ it reports the answer immediately. Otherwise it gives a common
+acknowledgement and reports the answer on the $(i-1)$st subsequent read.
+All other inputs then stutter. After reporting, enter a common sink.
+Before the first such command no reply depends on $h$.
+
+If $h,h'$ first separate in $P_i$, choose their separating block and
+read as required. Every shorter experiment can only finish a test from
+an earlier partition, where the answers agree. Pairs never split by the
+partitions remain equivalent. No command restores use of the grant.
+\end{proof}
+
+The code count is conditional on known context. It is a lower bound
+on distinct machine states there. Summing over contexts requires a
+separate proof of cross-context distinguishability. A particular field
+can sometimes be discarded because another field already encodes the
+necessary information.
+
+For example, four spent bits could influence only a parity check.
+The entire record then represents just two possible futures at this
+context. One bit suffices even though changing any one of the four
+original bits can change the answer.
+
+\head{Consequence}Even one spent bit can stay hidden for any prescribed
+finite number of commands. A bound requires restrictions on the
+controller. Likewise, $k$ spent bits can leave anywhere from one to
+$2^k$ distinguishable histories. The realization permits the command
+alphabet and the auxiliary delay states to grow.
+
+\clearpage
+\section{The sharp bound for deletion}
+Before the first probe, the state consists of a control context $x$ and
+a residual record $h$. At $x$ each command has one of two roles.
+
+\begin{itemize}
+\item An ordinary command gives a reply and next context independent
+of $h$. It can update $h$ by a function depending on the command and
+$x$. Thus two histories follow the same control path.
+\item A probe may use $h$ to select its reply and continuation.
+For two records at $x$, let $c_x(h,h')$ be the shortest distinguishing
+length among words \emph{starting} with a probe, including the probe
+itself, or $\infty$ if impossible.
+\end{itemize}
+
+For every ordinary prefix $u$, write $x_u$ for its ending context and
+$T_u$ for its composite record update, starting at $x$. Then
+\begin{equation}
+d_x(h,h')=\min_{u\ {\rm ordinary}}
+\bigl(|u|+c_{x_u}(T_u h,T_u h')\bigr).
+\label{eq:first}
+\end{equation}
+Indeed an ordinary-only word gives equal replies. Split any separating
+word just before the first probe. Conversely concatenate an ordinary
+prefix with an optimal local experiment. The empty prefix is allowed.
+A local cost can itself require work to establish. In particular, a
+probe may acknowledge both requests identically and defer the difference.
+
+\begin{theorem}[Deletion]
+Let $q,k,D\ge1$. Suppose there are $q$ contexts, the record is a
+subset of $\{1,\ldots,k\}$, every ordinary update satisfies
+$T(h)\subseteq h$, and every finite local cost is at most $D$.
+Then every finite $d_x(h,h')$ satisfies
+\[
+\boxed{\quad d_x(h,h')\le D+q(2k-1)-1.\quad}
+\]
+For every choice of $q,k,D$ the bound is attained, even with a single
+kind of probe that tests whether the record is empty.
+\end{theorem}
+
+\begin{proof}[Upper bound]
+Take a shortest distinguishing word. Along its ordinary prefix, including
+both endpoints, the two records must remain distinct. If they ever agree,
+the states coincide. No triple of context and ordered records repeats,
+since excising the intervening loop would shorten the word.
+
+The sum of the two cardinalities lies in $\{1,\ldots,2k-1\}$. Both
+extremes $0,2k$ would make the records identical. The sum never
+increases, and at constant sum neither record can change. Thus each
+sum permits at most $q$ positions. The prefix has at most $q(2k-1)-1$
+commands. Apply \eqref{eq:first}.
+\end{proof}
+
+\head{Meaning of deletion}The update can examine the whole record to
+choose what to erase. It cannot set a previously clear bit. A change in
+one bit may therefore influence which other bits survive. This freedom
+is used by the construction on the next page. The proof itself
+uses only descent under inclusion and the shared context path.
+
+\clearpage
+\section{A family attaining the bound}
+\begin{proof}[Lower bound for Theorem 2]
+First take one context. Use intervals of $\{1,\dots,k\}$ as records.
+The empty set has level zero. An interval of length $i\ge1$ has level
+$2i-1$ when its first index is odd and $2i$ when that index is even.
+All levels $0,\ldots,2k-1$ occur. The full interval is the unique top
+level. We may leave every noninterval fixed.
+
+For each $\ell=0,\ldots,2k-3$, give the controller an ordinary command
+$a_\ell$. On an interval of level $j\ge\ell+2$ it keeps the leftmost
+subinterval of level $\ell$, deleting the other bits. Level zero means
+delete everything. On lower levels the command does nothing. These maps
+are well-defined. A positive target level requires a strictly shorter
+interval, so both parities of its starting index are available.
+
+The sole probe consumes the record and reports emptiness at cost $D$
+using the delay construction of Theorem 1. Equal levels can never be
+distinguished. For adjacent levels $j,j+1$ with $j\ge1$ there are
+exactly three possibilities.
+\begin{itemize}
+\item $\ell<j-1$ sends both to level $\ell$, losing the distinction.
+\item $\ell\ge j$ leaves both levels unchanged.
+\item $\ell=j-1$ sends the pair to levels $j,j-1$.
+\end{itemize}
+Only the last choice makes progress. Levels zero and one are immediately
+distinguishable by the probe. By induction the top two levels require
+exactly $2k-2$ ordinary commands before the probe can succeed.
+
+For $q$ contexts, start at 0 and advance by one modulo $q$ on each
+ordinary command. Updates occur only on leaving context $q-1$. Probes
+are available only there. Include a command with identity record update
+so even $k=1$ permits travel. The first visit needs $q-1$ commands and
+each productive update costs another lap. The total is
+\[
+(q-1)+q(2k-2)+D=D+q(2k-1)-1 .
+\]
+A setup phase can select either initial record. No probe or ordinary
+command authorizes work. The $q$ contexts count only the control states
+during the ordinary prefix, excluding setup and the delay after a probe.
+\end{proof}
+
+\head{Smallest nontrivial case}With $k=2$ start with $\{1,2\}$ and
+$\{2\}$. The only productive first change keeps $\{1\}$ in the first
+record. Next $a_0$ deletes $\{2\}$ and leaves $\{1\}$ alone. Only
+then does an emptiness test separate them. For $q=1,D=1$ this takes
+three commands, despite both rights having expired before the first input.
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+After command & Left record & Right record & Replies\\
+\midrule
+Initial & $\{1,2\}$ & $\{2\}$ & ---\\
+$a_1$ & $\{1\}$ & $\{2\}$ & equal\\
+$a_0$ & $\{1\}$ & $\varnothing$ & equal\\
+Probe with $D=1$ & consumed & consumed & different\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{What changes under other update rules?}
+Suppose each context has a family of signals $f$. A signal with cost $c_f$
+allows any two different signal values to be told apart in $c_f$ commands
+starting with a probe. Assume the exact local cost is the minimum such
+cost over signals where they differ. The empty minimum is infinity.
+Testing equality against every possible value with uniform delay is one
+implementation. All finite costs here are at most $D$.
+
+\head{Conditional memory}At horizon $t$, assign a record the vector of
+all $f(T_u h)$ for which $|u|+c_f\le t$. Equation \eqref{eq:first}
+makes equality of vectors necessary and sufficient. Count only vectors
+of reachable records. With affine updates and affine signals over
+$\mathbb F_2$, stack the linear parts of these maps into a matrix $M_t$.
+Two records agree precisely when their difference lies in its kernel.
+For a full cube of records the exact count is $2^{\operatorname{rank} M_t}$.
+If updates only copy or clear each bit in place and signals are coordinate
+projections, the rank counts the original coordinates still testable
+within $t$ commands.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Ordinary updates and probe assumptions & Sharp maximum finite distance\\
+\midrule
+Fixed in-place copying or clearing, projection signals & $D+q-1$\\
+Affine updates and signals & $D+qk-1$\\
+Deletion depending on record, arbitrary probes & $D+q(2k-1)-1$\\
+Arbitrary updates and probes & $D+q(2^k-1)-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\head{Other upper bounds}For a projected bit, a shortest route preserving
+it cannot revisit a context. Removing the loop still preserves the bit.
+For affine updates, transport record differences in $q$ blocks of $k$
+coordinates. An ordinary letter acts linearly, routing each block to the
+next context and applying its linear part. Send unavailable letters to
+zero on that block. Select one differing signal coordinate in one target
+block as a linear functional.
+
+For arbitrary maps use differences of point masses $e_h-e_{h'}$ over
+the rationals. Push them forward by each update. In each block the sum
+of coordinates stays zero, giving dimension $2^k-1$. Select the indicator
+of a class of the local probe experiments through depth $D$ in the target
+block. Any finite local distinction separates such classes. In either
+representation of dimension $m$, the spans of vectors reached through
+length $i$ start in dimension one and stabilize as soon as growth stops.
+Thus a nonzero test succeeds within $m-1$ ordinary steps \cite{kiefer}.
+
+\head{Sharpness}Use the same $q$-cycle and delay. Test one fixed bit at
+the last context. With identity updates this costs $q-1+D$. Rotating
+the bits once per lap can delay a lone differing bit by $k-1$ laps.
+For arbitrary updates increment a tag modulo $2^k$ once per lap and
+test for zero. Tags $1$ and $2\bmod 2^k$ require $2^k-2$ laps.
+
+The assumptions in the table vary in two ways. Conditional deletion can
+be nonlinear. Affine maps can move bits. Neither family contains the
+other. The first two rows also require the stated signal coverage.
+
+\clearpage
+\section{Exact distances in the original arbiter}
+Return to the single device in \cite{ring}, with compact replies and
+absent or holder-only failure reports. Take two reachable histories
+agreeing except for different admissions of healthy spent clients and
+possibly raw pointers inducing the same turn. A live client is admitted
+with budget left. The turn is the first live client in cyclic order
+from the pointer. The default is the least live ID, or empty if none.
+
+Let $H$ be one if a holder exists and zero otherwise. Let $E$ be one
+if dispatching from the current and default priorities would choose
+the same waiter, ignoring the holder and counting two empty choices
+as equal. From the increasing list of live clients remove its longest
+prefix of queued clients with one issue left. Denote its length by $p$
+and the remaining list by $W$. Let $S$ be one if fewer than two members
+of $W$ are queued. Call $W$ sufficient if it has at least three members
+or has two and the first has at least two issues left.
+
+The protocol queues an arbitrary subset in one submission. Dispatch
+grants the first waiter starting at the current pointer. It advances
+the pointer to the winner's successor only on a contest. Reconfiguration
+cancels excluded waiters. A holder can finish after exclusion.
+
+\begin{theorem}[Pair distance]
+For these pairs the exact shortest distinguishing length is
+\[
+d=\begin{cases}
+2+H+E &\text{at a nondefault turn},\\
+H+2p+5+S &\text{at default with sufficient } W,\\
+\infty &\text{otherwise}.
+\end{cases}
+\]
+\end{theorem}
+
+\begin{proof}
+Before a probe the compact observer sees identical replies. A change
+of the active admissions on both paths resets both. To exploit the
+spent difference, reassert one current mask while the turn is nondefault.
+This preserves one priority and resets the other. A holder-only failure
+of a differently admitted holder cannot produce unequal turns. An
+excluded holder already forces default priority since exclusion resets
+it and another grant cannot intervene. A report clears that admission
+on both paths. Other reports cannot create a difference by themselves.
+
+At a nondefault turn we need a configuration and a dispatch, plus a
+release if held. If current winners agree, at least one further command
+is necessary. One submission of all missing live clients after release
+suffices, since the two full live orders start differently.
+
+At default, the prefix criterion of \cite{ring} excludes an insufficient
+$W$. Otherwise the first nondefault turn requires exactly $H+2p+1+S$
+steps without configuration. A failed holder can be fenced in one step.
+Reporting a healthy holder failed cannot speed release or skip a queued
+client. Release the holder, issue and complete
+each forced waiter, and hold a contest. Two existing waiters in $W$
+suffice. Their first either survives its grant or skips a smaller live
+client. If necessary submit once to make the first two contend when
+the first can repeat, or the next two when the first is idle on its
+last issue. Forced waiters cannot be skipped. The first nondefault
+grant leaves a holder and only higher IDs waiting, so $H=E=1$ there.
+Four more steps are necessary and sufficient by the first case. The
+construction uses no reports and preserves the original admission
+difference throughout the approach.
+\end{proof}
+
+\clearpage
+\section{Evidence and scope}
+\head{Interpretation}For the three-client pair with budgets $(2,1,1)$
+in \cite{ring}, the spent client holds, there are no forced waiters and
+both others are idle. Thus $H=1$, $p=0$, $S=1$ and the answer is seven.
+With $p=n-3$ and the same two final clients, the answer becomes $2n+1$.
+These are special features of the ring's commands. Theorem 2 needs
+neither a scheduler nor a cyclic priority rule.
+
+\head{A boundary case}For one context and two bits, permit only comparison
+to $00$ at cost one. Compare $10$ and $11$. Initially both fail. Clear
+the high bit, then compare. They differ at step two. Even fixed deletion
+therefore violates the projection bound if the required signal observations
+are unavailable.
+
+\head{Finite checks}The \href{\repo/blob/main/research/retention.rs}{Rust checker}
+compares pre-probe distances with successive partitions computed from
+complete reply tables. It covers 240 sharp examples, 8,192 two-bit
+experiments, 4,096 affine systems with unequal delays, all 154 chains of
+three successive refinements on four records, and the boundary case above.
+The \href{\repo/blob/main/research/ring-exposure.rs}{ring check} compares
+the formula with graph distances to a nondefault turn and independent
+reply refinement. Among 573,741 pairs in 42 graphs, 543,987 never split,
+21,568 separated from default and 8,186 from nondefault. No discrepancy
+was found. These are finite checks of general proofs.
+
+\head{Formal scope}Lean checks the
+\href{\repo/blob/main/proofs/Exposure.lean}{first-departure lemma}
+for an arbitrary relation on paired states, including minimum lengths,
+and the \href{\repo/blob/main/proofs/Deletion.lean}{bound on the
+number of positions} along a deletion path with no repeated triple.
+The connection to shortest paths, the constructions, signal bounds and
+ring specialization remain written proofs.
+
+\head{Precedents}Future-response equivalence and the study of memorable
+values are established \cite{rushby,praveen}. The deletion argument
+adapts the depth-sum method for partially ordered automata \cite{po}.
+The exact extremal family and the ring formula are candidates for further
+review. This preprint makes no historical priority claim.
+
+\begingroup\small
+\begin{thebibliography}{5}
+\setlength{\itemsep}{2pt}
+\bibitem{rushby} J. Rushby.
+\href{https://www.csl.sri.com/~rushby/papers/csl-92-2-long.pdf}{\emph{Noninterference, Transitivity, and Channel-Control Security Policies}}.
+SRI CSL-92-02, 1992, equation (3.3).
+\bibitem{praveen} M. Praveen.
+\doi{10.4230/LIPIcs.FSTTCS.2020.55}{\emph{What You Must Remember When Transforming Datawords}}.
+FSTTCS 2020, Definition 4.
+\bibitem{po} T. Masopust and M. Kr\"otzsch.
+\href{https://lmcs.episciences.org/7475/pdf}{\emph{Partially Ordered Automata and Piecewise Testability}}.
+LMCS 17(2), 2021, proof of Theorem 3.3.
+\bibitem{kiefer} S. Kiefer, A. S. Murawski, J. Ouaknine, B. Wachter and J. Worrell.
+\href{https://lmcs.episciences.org/908/pdf}{\emph{On the Complexity of Equivalence and Minimisation for $\mathbb{Q}$-Weighted Automata}}.
+LMCS 9(1), 2013, Proposition 3.1.
+\bibitem{ring} Free Computation.
+\href{\repo/blob/main/paper/cyclic-arbitration.pdf}{\emph{When Does a Spent Client Still Matter?}}
+Research preprint 2, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}
