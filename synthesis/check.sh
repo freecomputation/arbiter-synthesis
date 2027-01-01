@@ -9,6 +9,7 @@ rustc --edition=2021 -D warnings -C overflow-checks=yes -O \
 for name in rotor delayed; do
     "$tmp/handoff" emit "synthesis/$name.mealy" > "$tmp/$name.rs"
     "$tmp/handoff" report "synthesis/$name.mealy" > "$tmp/$name.txt"
+    "$tmp/handoff" verify "synthesis/$name.mealy" "$tmp/$name.txt"
     cmp "synthesis/generated/$name.rs" "$tmp/$name.rs"
     cmp "synthesis/generated/$name.txt" "$tmp/$name.txt"
     { echo '#![no_std]'; cat "$tmp/$name.rs"; } > "$tmp/wrap.rs"

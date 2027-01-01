@@ -2,6 +2,12 @@
 //! The compiler runs on the host. Its emitted module only needs core.
 #![forbid(unsafe_code)]
 
+#[path = "handoff/verify.rs"]
+mod verify;
+#[cfg(test)]
+#[path = "handoff/tests.rs"]
+mod tests;
+
 use std::collections::{BTreeMap, VecDeque};
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -260,19 +266,22 @@ impl Quotient {
 
 fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args_os().collect();
-    let usage = "usage: handoff (report|emit) INPUT.mealy";
-    if args.len() != 3 {
-        return Err(usage.into());
-    }
-    let report = match args[1].to_str() {
-        Some("report") => true,
-        Some("emit") => false,
-        _ => return Err(usage.into()),
+    let usage = "usage: handoff (report|emit) INPUT.mealy | handoff verify INPUT.mealy REPORT.txt";
+    let mode = match (args.get(1).and_then(|s|s.to_str()),args.len()){
+        (Some(m @ ("report" | "emit")),3) | (Some(m @ "verify"),4) => m,
+        _=>return Err(usage.into()),
     };
     let text = std::fs::read_to_string(&args[2]).map_err(|e| e.to_string())?;
     let m = Machine::parse(&text)?;
-    let q = m.minimize(report);
-    let out = if report { q.report(&m) } else { q.rust(&m) };
+    let out = if mode == "verify" {
+        let cert = std::fs::read_to_string(&args[3]).map_err(|e| e.to_string())?;
+        let pairs=verify::check(&m,&cert)?;
+        format!("verified all reachable transitions and {pairs} class pairs\n")
+    } else {
+        let report = mode == "report";
+        let q=m.minimize(report);
+        if report {q.report(&m)} else {q.rust(&m)}
+    };
     std::io::stdout()
         .lock()
         .write_all(out.as_bytes())

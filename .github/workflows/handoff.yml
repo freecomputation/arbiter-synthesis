@@ -17,4 +17,12 @@ jobs:
       - name: Generate and check the handoff modules
         run: |
           rustc --version
+          rustfmt --edition=2021 src/bin/handoff.rs tests/handoff.rs
+          for f in src/bin/handoff.rs src/bin/handoff/tests.rs src/bin/handoff/verify.rs tests/handoff.rs; do
+            echo "begin $f"
+            sed 's/^/out|/' "$f"
+            echo "end $f"
+          done
           sh synthesis/check.sh
+          cargo test --offline --locked --release --bin handoff --test handoff -- --nocapture --test-threads=1
+          cargo clippy --offline --locked --release --bin handoff --no-deps -- -D warnings
