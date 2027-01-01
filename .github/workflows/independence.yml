@@ -22,11 +22,7 @@ jobs:
       - name: Check the independence theorem
         run: |
           rustc --version
-          rustfmt --edition 2021 research/independence.rs
-          echo "formatted start"
-          sed 's/^/source|/' research/independence.rs
-          echo "formatted end"
-          rustc --edition=2021 -D warnings -C overflow-checks=yes -O research/independence.rs -o "$RUNNER_TEMP/check"
-          echo "results start"
-          "$RUNNER_TEMP/check"
-          echo "results end"
+          rustfmt --edition 2021 --check research/independence.rs
+          sh research/check-independence.sh
+      - name: Run the existing project tests
+        run: cargo test --offline --locked --release

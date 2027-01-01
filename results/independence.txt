@@ -1,0 +1,10 @@
+tie classes=12 aabbb_ideals=12 forest=false bbbbb_ideals=6 forest=true
+events=1 posets=1 ideals=2 width_tight=1
+events=2 posets=2 ideals=7 width_tight=2
+events=3 posets=7 ideals=40 width_tight=4
+events=4 posets=40 ideals=357 width_tight=7
+events=5 posets=357 ideals=4824 width_tight=11
+events=6 posets=4824 ideals=96428 width_tight=16
+natural_posets=5231
+commuting models=71565 pairs=10734750 separated=8298480 extra_ideals=9480 tight=1968560
+partial models=484 pairs=72600 separated=66777 extra_ideals=35 tight=4522
