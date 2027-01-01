@@ -1,8 +1,8 @@
 name: Protected handoff
 on:
   push:
-    branches: [main, protected-32, side-34]
-    paths: ['synthesis/**', 'research/protected.py', 'results/protected.txt', 'research/phase.py', 'results/phase.txt', 'research/side_bit.py', 'results/side-bit.txt', 'src/bin/handoff*', 'src/bin/handoff/**', '.github/workflows/protected.yml']
+    branches: [main, protected-32, side-34, split-35]
+    paths: ['synthesis/**', 'research/protected.py', 'results/protected.txt', 'research/phase.py', 'results/phase.txt', 'research/side_bit.py', 'research/split.py', 'results/split.txt', 'results/side-bit.txt', 'src/bin/handoff*', 'src/bin/handoff/**', '.github/workflows/protected.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,3 +40,10 @@ jobs:
           cmp results/side-bit.txt "$RUNNER_TEMP/side"
           sh synthesis/check-side.sh
           sha256sum synthesis/generated/side.rs
+      - name: Separate frame faults from a mistaken receiver estimate
+        run: |
+          set -eo pipefail
+          python3 research/split.py | tee "$RUNNER_TEMP/split"
+          cmp results/split.txt "$RUNNER_TEMP/split"
+          sh synthesis/check-split.sh
+          sha256sum synthesis/generated/split.rs

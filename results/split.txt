@@ -1,0 +1,9 @@
+distance_decisions=4170 frame_widths=1..4 hint_widths=0..3
+classes=3345779523584 frame_min_correct_one=48 frame_min_correct_one_reject_two=49
+before_rank_check_48 cross_group=768 same_group=360
+collision_odd=16,32 collision_even=48 hint=1 decoded48=(2,2,0) odd49=reject even49=(2,2,0)
+width=48 hint_wrong=0 clean_frame=779 singles_corrected=37392 doubles_rejected=307608 doubles_accepted_wrong=571104
+width=48 hint_wrong=1 clean_frame=779 singles_corrected=37392 doubles_rejected=307608 doubles_accepted_wrong=571104
+width=48 per_hint_syndrome_rejects=280440 per_hint_prefix_rejects=27168
+width=49 hint_wrong=0 clean_frame=779 singles_corrected=38171 doubles_rejected=916104 doubles_accepted_wrong=0
+width=49 hint_wrong=1 clean_frame=779 singles_corrected=38171 doubles_rejected=916104 doubles_accepted_wrong=0
