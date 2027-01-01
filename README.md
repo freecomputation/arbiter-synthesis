@@ -32,6 +32,16 @@ Theseus ready report. Both proofs include matching constructions.
 | [No history or starting order](docs/protected.md) | 42 | 43 | 48 | 49 |
 | [Trusted start and strict alternation](docs/phase.md) | 41 | 42 | 47 | 48 |
 
+**[Experiment 35](docs/split.md) allows a bad estimate and a flipped message bit at the same time.**
+The same six bytes suffice for correction. If the receiver must also
+reject every two-bit message error, the minimum rises to 49 bits. The
+proof shows precisely when a local observation can distinguish two
+histories under separate fault limits. It also gives a pair of histories
+that force opposite decisions from identical observations at 48 bits.
+[Generator](synthesis/split.py) · [Checks](results/split.txt) ·
+[Rust and Python replay](https://github.com/freecomputation/arbiter-synthesis/actions/runs/53205425676) ·
+[Theseus integration](https://github.com/freecomputation/theseus/blob/main/split.md)
+
 **[Experiment 34](docs/side-bit.md) lets the starting-owner hint be wrong.**
 The sender computes the checks using the actual generation. The receiver
 adds its own estimate as the 49th coordinate and checks it together with
@@ -57,6 +67,8 @@ sh synthesis/check-protected.sh
 sh synthesis/check-extended.sh
 python3 research/side_bit.py | cmp results/side-bit.txt -
 sh synthesis/check-side.sh
+python3 research/split.py | cmp results/split.txt -
+sh synthesis/check-split.sh
 ```
 
 ## What must survive a handoff?

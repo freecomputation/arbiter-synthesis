@@ -12,6 +12,9 @@ word before deciding which phase to use.
 [Side-bit generator](../synthesis/side.py) · [Generated module](../synthesis/generated/side.rs) ·
 [Live kernel trial](https://github.com/freecomputation/theseus/blob/main/side.md)
 
+[Experiment 35](split.md) considers separate fault limits and recovers
+the combined error that this experiment rejects.
+
 ## Contract
 
 The [ready report](protected.md) must give generation $g$ from 1 to
