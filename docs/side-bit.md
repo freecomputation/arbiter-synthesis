@@ -9,7 +9,8 @@ its local estimate as the missing coordinate and checks the entire
 word before deciding which phase to use.
 
 [Independent checker](../research/side_bit.py) · [Recorded output](../results/side-bit.txt) ·
-[Extended-code generator](../synthesis/extend.py)
+[Side-bit generator](../synthesis/side.py) · [Generated module](../synthesis/generated/side.rs) ·
+[Live kernel trial](https://github.com/freecomputation/theseus/blob/main/side.md)
 
 ## Contract
 
@@ -29,6 +30,52 @@ two distinct substitutions. A wrong phase estimate already consumes
 one error. We assume correct execution, a complete frame and reliable
 coordinate order. We do not model a changed recipient, broken ownership,
 a wrong generation used by the sender, or corruption of the decoder.
+
+## A distance test for other handoff contracts
+
+Let $X$ be a set of distinct required continuations. Write $F(x)$ for
+the fixed-length frame selected by the sender and $H(x)$ for a
+fixed-length binary observation that the receiver should have locally.
+Each is a deterministic function of the continuation in this model.
+A decoder must return $x$ for at most $t$ substitutions and reject
+when their number is between $t+1$ and $t+s$, inclusive, across the
+frame and local observation together. Here $t,s$ are nonnegative integers.
+
+**Criterion.** Such a decoder exists precisely when every distinct
+pair $x,y$ satisfies
+
+$$
+d(F(x),F(y)) + d(H(x),H(y)) \ge 2t+s+1,
+$$
+
+where $d$ counts differing bit positions. In particular the local
+observation can contribute to separation even when it is fallible.
+
+**Proof.** The sum is the distance $D$ between the two concatenated
+words. If $D$ is at most $2t$, choose a midpoint on a shortest path
+between them. It is within $t$ of both, requiring different answers.
+If $2t < D \le 2t+s$, move exactly $t$ steps from the first toward the
+second. The receiver must correct to the first answer yet reject
+relative to the second, since $t < D-t \le t+s$. Both conflicts are
+impossible. Conversely, accept the unique joint word within distance
+$t$ if one exists. The distance bound makes it unique. A word damaged
+in $t+1$ through $t+s$ places is too far from its source and cannot
+be within $t$ of any other word by the triangle inequality. Rejecting
+the rest implements the required rule.
+
+The checker tests this decision rule on 378 combinations of joint
+lengths 1 through 6, positive pair distances and nonnegative error
+budgets with $t+s$ at most the length. For each combination it checks
+all received words directly for contradictory required outputs.
+Translation and permutation reduce a pair to zero and a string of
+weight equal to the distance.
+
+For this experiment $t=s=1$ and $H$ is the single generation-parity
+bit. This elementary application of minimum distance explains why one
+can reuse some physical code space across phases. It assumes a fixed
+set of possible joint observations. Separate fault budgets, missing
+coordinates, or several legitimate hints for one continuation require
+their own decision rules.
 
 ## Construction
 
@@ -111,14 +158,22 @@ rejection guarantee.
 
 ## Independent checks
 
-Run from the repository root with Python 3.10 or later.
+Run from the repository root with Python 3.10 or later, rustc and rustfmt.
 
 ```sh
 set -eu
 python3 research/side_bit.py | cmp results/side-bit.txt -
+sh synthesis/check-side.sh
 ```
 
-The checker constructs the cursor sets by forward transitions and
+The [Rust replay](https://github.com/freecomputation/arbiter-synthesis/actions/runs/53202890137)
+checks the output of both generators, freestanding compilation, and
+256 payloads with all 49 single and 1,176 double masks. The Rust interface
+returns 1 through 48 for transmitted positions, 49 for a hint repair
+and zero for a clean reception. The Python model reports virtual positions,
+so its 48 denotes the hint and 49 overall parity.
+
+The Python checker constructs the cursor sets by forward transitions and
 tests one deterministic stream at each of the 779 reachable prefixes.
 It also rejects unused phase prefixes at stream zero and reproduces
 both three-error controls.

@@ -188,6 +188,10 @@ channel, the unpartitioned 49-bit lower bound applies again. Repeated
 owners, skipped handoffs or an untrusted schedule require a fresh
 analysis of what the receiver can infer.
 
+[Experiment 34](side-bit.md) replaces the unverified table choice with
+a check that includes the receiver's estimate. With the same six
+transmitted bytes a mistaken estimate consumes the one correctable error.
+
 ## 6. Evidence and scope
 
 From the repository root with Python 3.10 or later and Rust 2021 run

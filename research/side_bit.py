@@ -94,6 +94,30 @@ def check_masks():
     print(f"joint_singles_corrected={49*n} joint_doubles_rejected={1176*n}")
 
 
+def check_distance_rule():
+    # By translation and coordinate permutation only distance matters.
+    # Test every possible decision for a pair, including mandatory rejection.
+    trials = 0
+    for n in range(1, 7):
+        for d in range(1, n + 1):
+            pair = (0, (1 << d) - 1)
+            for t in range(n + 1):
+                for s in range(n + 1 - t):
+                    possible = True
+                    for received in range(1 << n):
+                        answers = set()
+                        for label, sent in enumerate(pair):
+                            errors = (received ^ sent).bit_count()
+                            if errors <= t:
+                                answers.add(label)
+                            elif errors <= t + s:
+                                answers.add('reject')
+                        possible &= len(answers) <= 1
+                    assert possible == (d >= 2*t + s + 1)
+                    trials += 1
+    print(f"distance_decisions={trials} joint_widths=1..6")
+
+
 def check_limits():
     assert len(DATA) == 42 and DATA[-1] == 48
     full = 779 << 32
@@ -119,5 +143,6 @@ def check_limits():
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O so assertions are active")
+    check_distance_rule()
     check_limits()
     check_masks()

@@ -1,3 +1,4 @@
+distance_decisions=378 joint_widths=1..6
 classes=3345779523584 required_joint_bits=49 required_frame_bits=48
 rank_zero_even_le=000000000000 rank_zero_odd_le=008000800080
 three_frame_flips=16,32,48 false_correction=side wrong_triple=(1,1,0)

@@ -22,7 +22,7 @@ set of services a general-purpose operating system provides.
 
 ## How much space does fault tolerance cost?
 
-The same six-byte frame can provide two different guarantees.
+A six-byte frame can provide different guarantees.
 The difference is what the receiving kernel already knows. The figures
 below are **exact minimum frame lengths in bits** for the two-task
 Theseus ready report. Both proofs include matching constructions.
@@ -32,7 +32,15 @@ Theseus ready report. Both proofs include matching constructions.
 | [No history or starting order](docs/protected.md) | 42 | 43 | 48 | 49 |
 | [Trusted start and strict alternation](docs/phase.md) | 41 | 42 | 47 | 48 |
 
-The first decoder must distinguish all 779 reachable generation-cursor
+**[Experiment 34](docs/side-bit.md) lets the starting-owner hint be wrong.**
+The sender computes the checks using the actual generation. The receiver
+adds its own estimate as the 49th coordinate and checks it together with
+the 48 transmitted bits. Any one error is correctable, including an
+incorrect local estimate. A mistaken estimate plus a damaged frame bit
+requires rejection. [Generator](synthesis/side.py) · [Tests](results/side-bit.txt)
+· [Theseus integration](https://github.com/freecomputation/theseus/blob/main/side.md)
+
+In the table above the first decoder must distinguish all 779 reachable generation-cursor
 pairs, each with a full 32-bit stream. The second can infer the parity
 of the generation and select one of two smaller tables. If it is given
 the wrong start, an intact frame can yield a valid but wrong answer.
@@ -47,6 +55,8 @@ python3 research/protected.py | cmp results/protected.txt -
 python3 research/phase.py | cmp results/phase.txt -
 sh synthesis/check-protected.sh
 sh synthesis/check-extended.sh
+python3 research/side_bit.py | cmp results/side-bit.txt -
+sh synthesis/check-side.sh
 ```
 
 ## What must survive a handoff?
