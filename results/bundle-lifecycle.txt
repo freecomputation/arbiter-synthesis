@@ -1,0 +1,23 @@
+round  phase  request  grant  calls  completed [A, B, C, D]
+  [1, 2, 2, 4] Direct
+    1      -  ABCD     ABCD       0  [1, 1, 1, 1]
+  [1, 9, 4, 2] Deployed ACD / BD
+    2      0  ABCD     ACD        1  [2, 1, 2, 2]
+    3      1  -        -          2  [2, 1, 2, 2]
+  early retirement rejected
+  [1, 9, 4, 2] Unchanged ACD / BD
+    4      1  ABCD     BD         3  [2, 2, 2, 3]
+  [2, 2, 2, 4] Replaced BCD / ACD
+    5      0  ABCD     BCD        4  [2, 3, 3, 4]
+    6      1  ABCD     ACD        5  [3, 3, 4, 5]
+  [1, 1, 1, 1] Replaced D / C / B / A
+    7      0  ABCD     D          6  [3, 3, 4, 6]
+    8      1  ABCD     C          7  [3, 3, 5, 6]
+    9      2  ABCD     B          8  [3, 4, 5, 6]
+   10      3  ABCD     A          9  [4, 4, 5, 6]
+  [4, 4, 4, 4] Retired
+   11      -  ABCD     ABCD       9  [5, 5, 6, 7]
+  [4, 4, 4, 0] Direct
+  revoked D rejected
+   12      -  ABC      ABC        9  [6, 6, 7, 7]
+deployments=3 retirements=3 calls=9

@@ -125,6 +125,8 @@ impl Profile {
 }
 
 mod plan;
+mod runtime;
 mod verify;
 pub use plan::{synthesize, Edge, Plan};
+pub use runtime::{Change, Error, Runtime, Stats};
 pub use verify::{check, Violation};
