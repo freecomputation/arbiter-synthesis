@@ -17,12 +17,15 @@ jobs:
       - name: Generate and check the handoff modules
         run: |
           rustc --version
-          rustfmt --edition=2021 src/bin/handoff.rs tests/handoff.rs
-          for f in src/bin/handoff.rs src/bin/handoff/tests.rs src/bin/handoff/verify.rs tests/handoff.rs; do
+          rustfmt --edition=2021 src/bin/handoff.rs tests/handoff.rs synthesis/replay.rs
+          for f in src/bin/handoff.rs src/bin/handoff/tests.rs src/bin/handoff/verify.rs tests/handoff.rs synthesis/replay.rs; do
             echo "begin $f"
             sed 's/^/out|/' "$f"
             echo "end $f"
           done
           sh synthesis/check.sh
+          printf 'mealy 3 1 2\n2 1/0\n0 0/77\n1 2/0\n' > "$RUNNER_TEMP/zero.mealy"
+          printf 'mealy 2 1 1\n1 0/2\n0 1/0\n' > "$RUNNER_TEMP/offset.mealy"
+          sh synthesis/check.sh "$RUNNER_TEMP/zero.mealy" "$RUNNER_TEMP/offset.mealy"
           cargo test --offline --locked --release --bin handoff --test handoff -- --nocapture --test-threads=1
           cargo clippy --offline --locked --release --bin handoff --no-deps -- -D warnings
