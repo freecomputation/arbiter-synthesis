@@ -14,3 +14,41 @@ public repository snapshot. No external priority determination is implied.
 
 The historical build instructions assume the standalone source is next to
 the checkout. Run them against the specified commit for an exact replay.
+
+## Integrated replay
+
+The [Cargo checker](../src/bin/arbiter_audit.rs) retains the original
+state prediction, adds the cap-one depth assertion, checks invariants
+and uses Milestone 7 event order. It replays a path through the actual
+ownership API for each reachable configuration and event. It checks both
+directions of the correspondence between the predicted key and the
+partition computed from responses.
+
+The [second implementation](../src/bin/audit_reference.rs) uses a pair of
+client records, advances a copy of the state, and splits blocks one event
+column at a time. It has no project imports or expected state counts.
+The [integration tests](../tests/audit.rs) check both
+[summary tables](../results/arbiter-audit.csv) and the complete transition
+streams. Each traversal numbers states at first discovery in breadth-first
+order from state zero. Equal streams establish an isomorphism on reachable
+states respecting the starting point, input labels and all detailed replies.
+
+```sh
+cargo test --offline --locked --release --test audit --bin audit_reference
+cargo run --offline --locked --release --bin arbiter_audit
+```
+
+Both binaries accept `--transitions`. For cap `m` the event sequence is
+configure masks 0–3, submit masks 0–3, dispatch, then completions for A
+and B in turn. With failures, append fail A, fail B and fences for A
+and B in turn. Each serial range runs from 0 through `m+1` inclusive.
+Event indices start at zero. The detailed reply column gives 0 for success
+without a grant, `2*serial + client` for a grant (A=0, B=1) and −1 to −6
+for OutsideDomain, Busy, SerialLimit, StaleCompletion, NotFailed and
+StaleFence in that order.
+
+The 16 graphs contain 17,756 reachable configurations in aggregate and
+661,340 transitions. SHA-256 of either full CSV, including the header
+and final newline, is
+`e80344aee842c787ec34bb0067ea18d32f981d3faa9bfda2ff4cf6fb03095ac0`.
+The commands regenerate all 14,267,026 bytes offline.
