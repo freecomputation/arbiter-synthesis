@@ -32,6 +32,13 @@ to insufficient single-use codes and emits Rust and C tables.
 [Proofs](https://github.com/freecomputation/theseus/blob/main/continuity/theory.md)
 · [QEMU replay](https://github.com/freecomputation/theseus/actions/runs/53219385523)
 
+[Experiment 46](https://freecomputation.org/horizon.html) measures
+the cost of extending an existing protocol. For the signed-index
+family, three handoffs require the full peak alphabet even when
+each receiver knows the stage. The [proof](https://github.com/freecomputation/theseus/blob/main/continuity/horizon.md)
+reduces the two-handoff case to binary covering arrays.
+[QEMU results and reproduction](https://github.com/freecomputation/theseus/blob/main/continuity/horizon-tests.md)
+
 ## How much space does fault tolerance cost?
 
 A six-byte frame can provide different guarantees.
